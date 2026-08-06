@@ -826,13 +826,13 @@ async function runTestCommand(input) {
     }
     if (options.json) {
         input.log(JSON.stringify(run.receipt, null, 2));
-        failIfRunIncomplete(run.receipt.run.status, input.error);
+        failIfRunIncomplete(run.receipt.run.status, input.error, run.receipt.run.statusReason);
         return;
     }
     input.log(renderSpeedTestReceipt(run.receipt));
     const receiptPath = await writeSpeedTestReceiptBundle(input.paths.receiptsDir, run.receipt);
     input.log(`JSON bundle: ${receiptPath}`);
-    failIfRunIncomplete(run.receipt.run.status, input.error);
+    failIfRunIncomplete(run.receipt.run.status, input.error, run.receipt.run.statusReason);
 }
 async function runCoverageOrReportProvisioningFailure(input, error) {
     try {
@@ -1046,11 +1046,16 @@ function defaultSpendCapUsd(estimate, suite) {
         ? estimate.estimatedUsdBand.high
         : estimate.estimatedUsd * suite.estimateDefaults.defaultSpendCapMultiplier;
 }
-function failIfRunIncomplete(status, error) {
-    if (status !== "killed")
+function failIfRunIncomplete(status, error, statusReason) {
+    if (status === "killed") {
+        error(SPEND_CAP_REACHED_MESSAGE);
+        throw new Error(SPEND_CAP_REACHED_MESSAGE);
+    }
+    if (status !== "failed")
         return;
-    error(SPEND_CAP_REACHED_MESSAGE);
-    throw new Error(SPEND_CAP_REACHED_MESSAGE);
+    const message = statusReason ? `Speed test failed: ${statusReason}` : "Speed test failed.";
+    error(message);
+    throw new Error(message);
 }
 async function confirmAgentInstall(input) {
     if (input.acceptAgentInstallHash) {

@@ -3,7 +3,7 @@ Maintainer source map: oss/public-root/README.md test consent text;
 oss/public-root/docs/coverage-test-methodology.md non-interactive consent and provider-scope rules;
 apps/inferock-bench/src/cli.ts test/setup/key/status behavior;
 apps/inferock-bench/src/proxy.ts local health, OpenAI route, and local bench-key auth;
-.gitlab-ci.yml playwright-bench job; apps/inferock-bench/e2e/tests for headless dashboard tests.
+upstream maintainer Playwright and integration lanes for headless dashboard tests.
 -->
 
 # CI integration
@@ -93,4 +93,4 @@ If CI prints `Non-interactive inferock-bench test requires --accept-estimate <ha
 
 If the smoke call returns `invalid_local_bench_key`, make sure every `npx inferock-bench` command shares the same `INFEROCK_BENCH_HOME`. If it returns `missing_provider_key`, verify the provider-key CI secret is available to the `inferock-bench` process.
 
-The repository's own headless dashboard tests are separate from provider-measurement CI: the checked-in GitLab `playwright-bench` job runs `pnpm --dir apps/inferock-bench exec playwright test` against test servers and fixtures, not live provider keys.
+The public GitHub checkout runs its exported root test command. Headless browser, integration, and export-lint lanes are maintainer-only upstream gates; their configs and fixtures are not part of the generated public checkout and the exported app manifest does not advertise those scripts. Those lanes use test servers and fixtures, not live provider keys.

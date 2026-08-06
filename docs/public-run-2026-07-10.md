@@ -2,7 +2,7 @@
 
 This public run is a sanitized aggregate run card, not raw prompts or raw responses.
 
-Use this as the proof card for the 2026-07-10 run15 contribution to the cumulative public receipt. The run was adaptive and issue-weighted, so this card discloses the denominator, task mix, provider scope, and receipt persistence caveat under the Denominator Rules. It is not an independent customer audit and not a provider ranking.
+Use this as the historical component card for the 2026-07-10 run15 contribution. The [2026-08-05 cumulative addendum](public-run-2026-08-05.md) supersedes this card for current headline and gallery facts. The run was adaptive and issue-weighted, so this card discloses the denominator, task mix, provider scope, and receipt persistence caveat under the Denominator Rules. It is not an independent customer audit and not a provider ranking.
 
 | First question | Where to look |
 | --- | --- |
@@ -15,9 +15,9 @@ Use this as the proof card for the 2026-07-10 run15 contribution to the cumulati
 
 - Run id: `run15-2026-07-10`.
 - Original capture package: `inferock-bench` 0.1.10.
-- Grading package used for this card: `inferock-bench` 0.2.3.
-- Run-card freshness: current-public-run-card; grading version: `inferock-bench` 0.2.3.
-- Regeneration note: regenerated 2026-07-21 with `inferock-bench` 0.2.3 grading from the stored real event stores. The 0.2.1 verified-tokenizer gate still keeps 259 OpenAI recount rows at `triage_only`; the Batch A latency evidence update keeps 10 latency signals but changes retained run15 time loss from `174,123 ms` to `172,915 ms`. The cumulative ledger also drops from 565 to 564 failure signals because the 2026-07-09 component's prior `TRUNCATED` money row no longer contributes under current grading. No provider calls were made during regeneration.
+- Grading package used for this card: `inferock-bench` 0.2.4.
+- Run-card freshness: historical-card-exempt; grading version: `inferock-bench` 0.2.4.
+- Regeneration note: regenerated 2026-08-04 with the `inferock-bench` 0.2.4 Nominal Light renderer and its then-registry-pinned `@inferock/measure` 0.2.3 dependency. At that RC point the measure 0.2.4 manifest bump contained no grading-source change, so recomputation from the stored run15 event store preserved these component facts: 259 OpenAI recount rows remained `triage_only`, Batch A retained 10 latency signals and `172,915 ms` time loss, and the run15 snapshot retained 564 cumulative signals. No provider calls were made during regeneration. The K3 remediation later repinned the app and introduced separately changelogged grading fixes; this historical card remains tied to its stated grading dependency.
 - Scope: Anthropic, OpenAI, and pinned OpenRouter endpoints.
 - Run type: maintainer-owned development-key run, adaptive issue-weighted mix. This is deliberately disclosed because the run targeted known/active issue surfaces after the 2026-07-09 baseline.
 - Current stored-event calls: 1,161.
@@ -38,9 +38,9 @@ Use this as the proof card for the 2026-07-10 run15 contribution to the cumulati
 - S3 run15 event-log hash after archive extraction: `sha256:847a49ee9adb05b8b8f668770eae6369c217708b84077753a927cb9d2d4cf640` (`events.jsonl`, 13,013,046 bytes).
 - Run15 stored-event hash after dropping the documented seed/carry-forward row: `sha256:3cc2201f938a457e789de7b75bb91b4ffa672b7feb20bd3c427823776e654e7b` (`events.jsonl`, 13,008,735 bytes).
 - Run15 artifacts archive hash: `sha256:2818d3159a2053391364c9d1310bcce31996db3c6efa0326ef1a8596f6a940d4` (`run15-artifacts.tgz`, 1,323,844 bytes).
-- Legacy 0.1.10 closeout ledger hash, retained as a historical source artifact and not used for current 0.2.3 public headline figures: `sha256:b46a551b0751b4f8b775539ac650d9d6a3407a3fa61ed195baa0c314fa7e10e6` (`final-ledger-corrected.json`, 10,649 bytes).
+- Legacy 0.1.10 closeout ledger hash, retained as a historical source artifact and not used for current 0.2.4 public headline figures: `sha256:b46a551b0751b4f8b775539ac650d9d6a3407a3fa61ed195baa0c314fa7e10e6` (`final-ledger-corrected.json`, 10,649 bytes).
 - Surface matrix hash: `sha256:a44dcffff0446492c8e58c55b5b1287ef59a839e0ccb1e1ce0b45ed903426963` (`surface-matrix.json`, 75,532 bytes).
-- Current-code stored-event receipt hash after 0.2.3 grading render: `sha256:c9a9f7264ee0f489e3410a0b1b5a458dd32e8d0c775925ee5ea2d7b6a184ed2d` (`run15-retained-receipt.json`, 50,819 bytes).
+- Retained stored-event receipt artifact from the prior 0.2.3 grading render (receipt content is unchanged under 0.2.4): `sha256:c9a9f7264ee0f489e3410a0b1b5a458dd32e8d0c775925ee5ea2d7b6a184ed2d` (`run15-retained-receipt.json`, 50,819 bytes).
 - Current-code stored-event compact receipt hash after public path/watermark masking: `sha256:6a5ec21481630e525e8353596f3919ee39dcbbbd16ec1dfc6ef37a92a08f77ab` (`run15-retained-receipt-compact.txt`, 7,927 bytes).
 - Current-code stored-event share-card hash: `sha256:454ffb2334df5cab5bc36300032b66c67cc7f9d0b788bb909e1d4948f35e90ae` (`run15-retained-share-card.txt`, 1,872 bytes).
 
@@ -48,12 +48,12 @@ Raw event logs can contain response content, tool schemas, provider IDs, timing,
 
 ## Run Summary
 
-The current public run15 figures are the stored-event re-render through `inferock-bench` 0.2.3. The older 0.1.10 closeout ledger remains listed above as a source artifact because it explains the July 10 publication history, but its pre-gate tokenizer dollar rows are not used for the current headline.
+The current public run15 figures are the stored-event re-render through `inferock-bench` 0.2.4. The older 0.1.10 closeout ledger remains listed above as a source artifact because it explains the July 10 publication history, but its pre-gate tokenizer dollar rows are not used for the current headline.
 
 | Ledger | Value | Meaning |
 | --- | ---: | --- |
 | Provider spend observed | `$5.440472` | Provider-priced spend observed by run15. |
-| Money loss | `$0.026464` | 0.2.3 bill-bounded loss; invoice-check exposure stays separate. |
+| Money loss | `$0.026464` | 0.2.4 bill-bounded loss; invoice-check exposure stays separate. |
 | Provider-recognized | `$0.005484` | Amount recognized by provider policy or provider-origin charge evidence in this run. |
 | Recognition gap | `$0.020980` | Bill-bounded money loss minus provider-recognized recovery. |
 | Time loss | `~2.9 min` | Time ledger impact; it is not added to money loss. |
@@ -76,7 +76,7 @@ The event-store receipt re-render is the path used for cumulative public images.
 | Time loss | `~2.9 min` |
 | Time translation | `$4.418940` |
 | Invoice-check exposure | `$14.288267` across 183 cache-discount-at-risk exposures |
-| Surfaces watched | `12 / 13` |
+| Surfaces watched | `12/13` |
 
 The stored event log contains the formerly manual run IDs (`speedtest_9a11ac8e-818a-4834-9a6f-174ac8fa8742` and `speedtest_b55b5dad-62e5-434d-b279-30f6d826b40b`), so no run15 event-store figure above is filled from a guessed or synthetic row. The number change is a grading change: 259 OpenAI recount rows without verified tokenizer evidence now render as `triage_only`, so their `$0.047040` pre-gate money/provider-recognized dollars become `$0`.
 
@@ -93,17 +93,17 @@ The cumulative render store was assembled from the 2026-07-09 component plus run
 | cumulative event store | 1,268 | 107 + 1,161 - 0 |
 
 - Cumulative event-store hash: `sha256:7921fcd7b83799c5a61f098ee7726ff5c20db5a07675b3758309998a5baf7fd0` (`events.jsonl`, 14,156,571 bytes).
-- Current-code cumulative receipt hash after 0.2.3 grading render: `sha256:a28056ebb87032442d3cb892909ef84f53e3262f1242fdd8aa843acc1b046e9f` (`cumulative-receipt.json`, 51,576 bytes).
+- Retained cumulative receipt artifact from the prior 0.2.3 grading render (receipt content is unchanged under 0.2.4): `sha256:a28056ebb87032442d3cb892909ef84f53e3262f1242fdd8aa843acc1b046e9f` (`cumulative-receipt.json`, 51,576 bytes).
 - Current-code cumulative compact receipt hash after public path/watermark masking: `sha256:c583807b681c60ed4fc00b0444adcadb30cbf719dba4188787cee9adcf28ba26` (`cumulative-receipt-compact.txt`, 7,875 bytes).
 - Current-code cumulative share-card hash: `sha256:8dae4d0d89298283fae9c63e1216d99006d31a4504fde6174fa050221190a174` (`cumulative-share-card.txt`, 1,872 bytes).
-- Public capture hash: `sha256:dd56913650d074ba6153942de7fd365fefb8f972f650410ea5df0d0e0c7f6111` (`assets/receipt-real-traffic.png`, 363,127 bytes).
-- Public capture hash: `sha256:a1082390aa40aaafe674e6f67386d3bf5e6cbc25617cb2ab966fe5ab49154f17` (`assets/dashboard-real-traffic.png`, 227,017 bytes).
+- Superseding public Nominal Light receipt capture hash: `sha256:3bcb06de52bc56aed480713a707886722501fe5385269244cc76dc1e69f30dbf` (`assets/receipt-real-traffic.png`, 394,000 bytes); the prior capture no longer ships.
+- Superseding public Nominal Light dashboard capture hash: `sha256:f7e3beebb2e3123b9e0e7bbc9a3ec17bc4e440030b807343e87022da428b7ada` (`assets/dashboard-real-traffic.png`, 406,155 bytes); the prior capture no longer ships.
 
-The cumulative current-code receipt renders the four-element headline: `spent $7.15 · money loss $0.03 · time loss ~2.9 min · invoice-check exposure $16.80`. It also renders `money loss = 0.4% of observed spend` and `cache discount at risk -- verify your invoice: 202 invoice exposures, $16.80`. This cumulative ledger is an issue-weighted adaptive traffic mix; its current receipt has 564 failures/signals, failures/signals are receipt findings rather than unique calls, and invoice-check exposure is separated from booked money loss.
+This superseded run15 snapshot rendered the four-element headline: `spent $7.15 · money loss $0.03 · time loss ~2.9 min · invoice-check exposure $16.80`. It also rendered `money loss = 0.4% of observed spend` and `cache discount at risk -- verify your invoice: 202 invoice exposures, $16.80`. Its 564 receipt findings decomposed into **31 failure findings · 331 triage-only observations · 202 invoice-check exposures**. The snapshot is an issue-weighted adaptive traffic mix; findings are not unique calls, and invoice-check exposure is separated from booked money loss. See the [2026-08-05 cumulative addendum](public-run-2026-08-05.md) for the current ledger.
 
 ## Provider Aggregates
 
-Provider rows below disclose scope, calls, and observed spend from the retained run15 event store. Current 0.2.3 loss grading is reported by signal row, not by provider ranking.
+Provider rows below disclose scope, calls, and observed spend from the retained run15 event store. Current 0.2.4 loss grading is reported by signal row, not by provider ranking.
 
 | Provider | Calls | Observed spend | Current grading note |
 | --- | ---: | ---: | --- |
@@ -146,7 +146,7 @@ Signal rows are from the current-code event-store receipt re-render, so they mat
 | `OPENAI_TOKEN_RECOUNT_MISMATCH` | `token_recount_mismatch` | `triage_only` | 259 | triage-only | `$0.000000` | `$0.000000` | `$0.000000` |
 | `CACHE_DISCOUNT_AT_RISK` | `cache_discount_at_risk` | `invoice-check exposure` | 183 | exposure | not included | not included | not included |
 
-Why the OpenAI row moved: the 0.2.1 verified-tokenizer gate, still active in 0.2.3, requires verified tokenizer evidence before a visible-output recount mismatch can become a refundable candidate. The stored run15 rows lack that verified-tokenizer basis, so current shipped grading keeps the signals visible but removes their refundable/provider-recognized dollars.
+Why the OpenAI row moved: the 0.2.1 verified-tokenizer gate, still active in 0.2.4, requires verified tokenizer evidence before a visible-output recount mismatch can become a refundable candidate. The stored run15 rows lack that verified-tokenizer basis, so current shipped grading keeps the signals visible but removes their refundable/provider-recognized dollars.
 
 ## Coverage Aggregate
 

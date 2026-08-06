@@ -8,7 +8,7 @@ import { LOCAL_RECEIPT_LOCALITY } from "../receipt.js";
 import { createBenchApp } from "../proxy.js";
 import { ensurePrivateDir, writePrivateTextFile } from "../private-files.js";
 import { formatCoverageStatus, formatUsd, isExposureReportRow, renderCoverageSummaryLine, summarizeBenchEvents, timeValueRateUseLabel, coverageSummaryFromSurfaces, } from "../summary.js";
-import { LEGACY_SPEEDTEST_RECEIPT_SCHEMA_VERSION, SPEEDTEST_RECEIPT_SCHEMA_VERSION, } from "../receipt-schema.js";
+import { INFEROCK_STANDARD_CHANGELOG_ENTRY, INFEROCK_STANDARD_VERSION, LEGACY_SPEEDTEST_RECEIPT_SCHEMA_VERSION, SPEEDTEST_RECEIPT_SCHEMA_VERSION, } from "../receipt-schema.js";
 import { BENCH_PACKAGE_VERSION } from "../version.js";
 import { normalizedUsageFromBaselineTask, } from "./baseline.js";
 import { BenchRequestAnnotationRegistry, registerCoverageSuiteOutputSchemas, registerCoverageSuiteTaskRequestAnnotations, } from "./runner-annotations.js";
@@ -236,6 +236,8 @@ export function createSpeedTestReceiptBundle(input) {
     const selectedProviders = uniqueProviders(input.estimate.selectedModels.map((model) => model.provider));
     return {
         schemaVersion: SPEEDTEST_RECEIPT_SCHEMA_VERSION,
+        standardVersion: INFEROCK_STANDARD_VERSION,
+        standardChangelogEntry: INFEROCK_STANDARD_CHANGELOG_ENTRY,
         run: {
             runId: input.runId,
             status: input.status,
@@ -316,6 +318,8 @@ export function migrateSpeedTestReceiptBundle(value) {
     return {
         ...value,
         schemaVersion: SPEEDTEST_RECEIPT_SCHEMA_VERSION,
+        standardVersion: INFEROCK_STANDARD_VERSION,
+        standardChangelogEntry: INFEROCK_STANDARD_CHANGELOG_ENTRY,
         totals: {
             measuredCalls: numberValue(value.totals.measuredCalls) ?? 0,
             providerSpendUsd,
@@ -569,6 +573,7 @@ export function renderSpeedTestReceipt(bundle) {
             `speed-test status: ${bundle.run.status}${bundle.run.statusReason ? ` (${bundle.run.statusReason})` : ""}`,
             `run: ${bundle.run.runId}`,
             `generator: ${bundle.run.generator}`,
+            speedTestStandardLine(bundle),
             providerScopeLine(bundle, bundle.providerReceipts.length),
             ...(bundle.trafficMix ? [
                 `traffic mix total: organic-agent ${bundle.trafficMix.organicAgentTasks} | harness-fill ${bundle.trafficMix.harnessPreconditionTasks} | drift-canary ${bundle.trafficMix.driftCanaryCalls} | sdk-retry ${bundle.trafficMix.sdkRetryWorkerCalls}`,
@@ -595,6 +600,7 @@ export function renderSpeedTestReceipt(bundle) {
         `speed-test status: ${bundle.run.status}${bundle.run.statusReason ? ` (${bundle.run.statusReason})` : ""}`,
         `run: ${bundle.run.runId}`,
         `generator: ${bundle.run.generator}${bundle.agent ? ` (${bundle.agent.name}@${bundle.agent.version}, ${bundle.agent.source})` : ""}`,
+        speedTestStandardLine(bundle),
         providerScopeLine(bundle),
         ...(bundle.trafficMix ? [
             `traffic mix: organic-agent ${bundle.trafficMix.organicAgentTasks} | harness-fill ${bundle.trafficMix.harnessPreconditionTasks} | drift-canary ${bundle.trafficMix.driftCanaryCalls} | sdk-retry ${bundle.trafficMix.sdkRetryWorkerCalls}`,
@@ -617,6 +623,9 @@ export function renderSpeedTestReceipt(bundle) {
         `${bundle.watermark.name} - ${bundle.watermark.url}`,
     ];
     return lines.join("\n");
+}
+function speedTestStandardLine(bundle) {
+    return `standard: ${bundle.standardVersion} · changelog: ${bundle.standardChangelogEntry} · SLA defaults: ${bundle.assumptions.standardVersion}`;
 }
 function providerLedgerLines(bundle) {
     return (bundle.providerLedgers ?? []).map((ledger) => `provider ${ledger.provider} ledger: money loss ${formatUsd(ledger.standardLossUsd)} | estimated recoverable (our arithmetic) ${formatUsd(ledger.providerRecognizedUsd)} | money gap ${formatUsd(ledger.recognitionGapUsd)} | time lost ${formatApproxTimeLost(ledger.durationTimeLossMs)} | approx ${formatUsd(ledger.durationDollarTranslationUsd)} ${timeValueRateUseLabel(bundle.totals.duration.rate ?? bundle.assumptions.timeValueRate)}`);

@@ -4,6 +4,7 @@ Use this file to tie any public receipt claim to the standard version and rule s
 
 | Need | Read |
 | --- | --- |
+| Nominal Light rebuild, 0.2.4 package provenance, and measured-asset refresh | [v0.2.4 - 2026-08-05](#v024---2026-08-05) |
 | SPDX identifier correction, FSL wording sweep, display fixes, and release gates | [v0.2.3 - 2026-07-21](#v023---2026-07-21) |
 | Local dashboard token now gated behind the CLI-issued URL token | [v0.2.2 - 2026-07-20](#v022---2026-07-20) |
 | License text, refusal regex tightening, and measurement-honesty context | [v0.2.1 - 2026-07-19](#v021---2026-07-19) |
@@ -13,6 +14,27 @@ Use this file to tie any public receipt claim to the standard version and rule s
 | As-built provider-plane documentation correction | [v0.1.8 - 2026-07-08](#v018---2026-07-08) |
 | Current time-loss and receipt-ledger changes | [v0.1.6 - 2026-07-05](#v016---2026-07-05) |
 | Initial public draft scope | [v0.1.0 - 2026-07-02](#v010---2026-07-02) |
+
+## v0.2.4 - 2026-08-05
+
+Presentation and provenance:
+
+- Rebuilt the public dashboard, receipt, projection hero pair, and mechanism diagram in the Nominal Light presentation while preserving the distinction between measured-real and labeled-illustrative data.
+- Re-captured the two measured-real assets from the SHA-verified `benchec36-0.2.4-20260805` sanitized cumulative store and published their exact capture hashes, dimensions, masking checks, and measured-asset-only conductor sign-off.
+- Published the current 1,303-row cumulative run-card addendum and retained the 1,268-row run15 card as an explicitly superseded historical component snapshot.
+
+Package provenance:
+
+- The initial `@inferock/measure` 0.2.4 RC was a manifest-only version bump with no grading-source change from 0.2.3. The Nominal Light captures were therefore rendered by `inferock-bench` 0.2.4 with the then-registry-pinned `@inferock/measure` 0.2.3 engine, as their immutable asset provenance records state.
+- The final 0.2.4 release repins `inferock-bench` to the co-released `@inferock/measure` 0.2.4 package. K3 grading changes made after the capture are listed in this entry rather than being retroactively attributed to the measured images.
+- NOTICE generation now resolves the frozen public lockfile's production closure separately for `inferock-bench` and `@inferock/measure`; tarball-content parity fails if any generated package NOTICE is stale.
+
+Grading changes:
+
+- Tightened refusal credit candidacy to require an observed positive charge that violates a documented no-charge rule. Provider-native mid-stream and content-filter refusals without that combined evidence keep the Inferock-standard unrecognized whole-call floor and provider-recognized `$0`.
+- Removed billed usage from Anthropic crosscheck calibration, anchored per-model overhead and residual tolerance to the pinned local estimator, capped learned tolerance at 16 tokens, and documented the remaining provider-assisted/local-tokenizer bias limit.
+- Emitted receipts now cite The Inferock Standard `v0.2.1`, this changelog entry, and the separate SLA-defaults version; the maintained SLA-defaults view now carries the implementation's exact evidence-grade label.
+- Canonical request evidence and normalized body hashes now use the provider-visible post-compatibility body; public docs enumerate the OpenAI, Anthropic, Gemini, and OpenRouter rewrites.
 
 ## v0.2.3 - 2026-07-21
 

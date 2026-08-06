@@ -193,6 +193,71 @@ describe("provider-scoped speed-test receipts", () => {
     );
   });
 
+  it("drains rejected provider jobs, aborts siblings, and preserves a completed sibling receipt", async () => {
+    const suite = await loadCoverageSuiteManifest();
+    const baseline = loadCoverageTokenBaselineFromValue(completeBaselineForSuite(suite), suite);
+    const estimate = estimateCoverageSuite({
+      selectedModels: [
+        { provider: "openai", model: "gpt-4o-mini-2024-07-18" },
+        { provider: "gemini", model: "gemini-2.5-flash" },
+      ],
+      suite,
+      baseline,
+      generator: "built-in",
+      spendCapUsd: 2,
+      eventTime: "2026-07-05T00:00:00.000Z",
+    });
+    let siblingObservedAbort = false;
+
+    const result = await runProviderParallelCoverageSuite({
+      runId: "speedtest_partial_provider_failure",
+      suite,
+      baseline,
+      estimate,
+      config: { benchKey: "local" },
+      env: {},
+      store: new MemoryStore(),
+      benchHome: "/tmp/inferock-provider-partial-failure",
+      startedAt: "2026-07-05T00:00:00.000Z",
+      consentedAt: "2026-07-05T00:00:00.000Z",
+      providerRunner: async ({ provider, providerRunId, providerEstimate, abortSignal }) => {
+        if (provider === "gemini") throw new Error("deterministic provider setup failure");
+        await new Promise((resolve) => setTimeout(resolve, 0));
+        siblingObservedAbort = abortSignal.aborted;
+        const receipt = createSpeedTestReceiptBundle({
+          runId: providerRunId,
+          providerId: provider,
+          status: "completed",
+          startedAt: "2026-07-05T00:00:00.000Z",
+          endedAt: "2026-07-05T00:00:01.000Z",
+          consentedAt: "2026-07-05T00:00:00.000Z",
+          estimate: providerEstimate,
+          summary: summarizeBenchEvents([], { runId: providerRunId }),
+          suite,
+        });
+        return { runId: providerRunId, status: "completed", receipt };
+      },
+    });
+
+    expect(siblingObservedAbort).toBe(true);
+    expect(result.providerResults).toHaveLength(1);
+    expect(result.providerFailures).toEqual([{
+      provider: "gemini",
+      reason: "deterministic provider setup failure",
+    }]);
+    expect(result.receipt.run).toMatchObject({
+      status: "failed",
+      statusReason: "provider run failed: gemini (deterministic provider setup failure)",
+    });
+    expect(result.receipt.providerScope).toMatchObject({
+      selectedProviders: ["openai", "gemini"],
+      parallelProviderCount: 2,
+      localContentionPossible: true,
+    });
+    expect(result.receipt.providerReceipts).toHaveLength(1);
+    expect(result.receipt.providerReceipts?.[0]?.providerScope?.provider).toBe("openai");
+  });
+
   it("uses one provider surface denominator for receipt blocks and ledgers", async () => {
     const suite = await loadCoverageSuiteManifest();
     const baseline = loadCoverageTokenBaselineFromValue(completeBaselineForSuite(suite), suite);

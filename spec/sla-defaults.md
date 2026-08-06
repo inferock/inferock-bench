@@ -1,4 +1,4 @@
-<!-- GENERATED VIEW: source of truth is packages/measure/src/sla-defaults.ts -->
+<!-- MAINTAINER-SYNCED VIEW: implementation source is packages/measure/src/sla-defaults.ts -->
 
 # SLA Defaults
 
@@ -8,7 +8,7 @@ Sign-off: `Inferock maintainers`, 2026-07-20. These numbers ship as a maintainer
 
 These defaults are part of the Inferock Standard. They define standard loss owed by the standard, not a promise that the provider has already recognized or will automatically pay it.
 
-Use this generated view when you need the reader-facing latency thresholds, time-value default, and evidence-grade label that match `packages/measure/src/sla-defaults.ts`. The source note and labels below are SSOT-pinned; edit the source of truth first if a default changes.
+Use this maintainer-synced view when you need the reader-facing latency thresholds, time-value default, and evidence-grade label implemented in `packages/measure/src/sla-defaults.ts`. This file is not generated; any default change must update the implementation and this view in the same change.
 
 | Need | Section |
 | --- | --- |
@@ -71,7 +71,7 @@ Provider-recognized loss for first-party latency defaults to no configured provi
 
 ## Evidence Grade
 
-The latency default emits evidence grade `unrecognized_standard_loss`, labeled `standard-defined loss, provider-unrecognized (owed by Inferock Standard; not yet provider-recognized)`.
+The latency default emits evidence grade `unrecognized_standard_loss`, labeled `standard-defined loss, not provider-confirmed (owed by Inferock Standard; not yet credited by a provider)`.
 
 Every computed time-loss or dollar-translation signal must include a machine-readable computation trace with method id/version, inputs, intermediate steps, outputs, and SSOT source refs.
 

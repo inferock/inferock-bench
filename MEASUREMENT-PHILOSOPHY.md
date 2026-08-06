@@ -16,9 +16,12 @@ delivery evidence. This project is an attempt to build that in the open.
 
 ## The rules every number obeys
 
-1. **Every displayed number traces to a real provider call.** No synthetic
-   or simulated claims. If a number cannot be traced to measured evidence,
-   it is not shown.
+1. **Every displayed number traces to a real provider call unless labeled
+   illustrative end-to-end, including exported payloads.** Synthetic or
+   simulated numbers may appear only when the source payload, rendered
+   title or banner, caption, and provenance all preserve that illustrative
+   label. An unlabeled number that cannot be traced to measured evidence is
+   not shown.
 2. **Unknown is shown as unknown.** An unpriced model carries status
    `pricing_unknown` and shows `pricing unknown — add model price`, never `$0`. A surface that was not
    watched is never claimed as clean.
@@ -31,6 +34,12 @@ delivery evidence. This project is an attempt to build that in the open.
 5. **Zero is only claimable for watched surfaces.** "No failures found"
    means the traffic exercised that surface and found none — not that the
    surface was silent.
+
+## Provider-visible compatibility rewrites
+
+The local proxy makes provider-specific compatibility changes before dispatch. OpenAI chat can rename `max_tokens` to `max_completion_tokens`, remove unsupported `temperature`, omit `metadata` unless `store: true`, and add `stream_options.include_usage` for streams. OpenAI Responses maps compatible chat-style output controls into the Responses request shape. Anthropic Messages removes unsupported `response_format` and `metadata`, and removes `temperature` for Claude 4.7+/5-compatible models. Gemini converts the request into GenerateContent form and removes or rewrites unsupported schema keywords. OpenRouter adds the documented pinned `provider` routing block, including `allow_fallbacks: false` and `require_parameters: true`.
+
+The canonical event extracts request evidence and computes its `normalized_json_v1` body hash from the provider-visible, post-rewrite JSON body. It does not hash the caller's pre-rewrite body. Full prompt/messages are still not persisted.
 
 ## Current limits (stated, not hidden)
 

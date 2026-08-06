@@ -5,6 +5,7 @@ import { isCanonicalOperationId, } from "@inferock/measure/canonical-event";
 import { openAiResponsesAdapter } from "@inferock/measure/provider-adapters/openai-responses";
 import { anthropicAdapter, ANTHROPIC_VERSION } from "./adapters/anthropic.js";
 import { geminiAdapter } from "./adapters/gemini.js";
+import { geminiSchemaSanitizationEvidence, sanitizeGeminiGenerateContentPayload, } from "./adapters/gemini-schema.js";
 import { openAiAdapter } from "./adapters/openai.js";
 import { captureMonotonicTimestamp } from "./adapters/canonical-v2.js";
 import { openRouterAdapter, openRouterEndpointEvidenceForRequest, } from "./adapters/openrouter.js";
@@ -355,9 +356,9 @@ async function handleProviderRoute(c, route, options, state) {
         }
         throw error;
     }
-    const measuredRequestBody = route.provider === "openrouter"
-        ? providerRequest.canonicalRequestBody ?? body
-        : body;
+    const measuredRequestBody = providerVisibleRequestBody(providerRequest, body);
+    const requestGenerationEvidence = providerRequestGenerationEvidence(route.provider, body);
+    const canonicalRequestEvidence = requestGenerationEvidence ? { requestGenerationEvidence } : {};
     const budgetLease = acquireBenchKeyCallBudget(acceptedBenchKey.grant);
     if (!budgetLease.ok) {
         const endedAt = captureMonotonicTimestamp();
@@ -367,6 +368,7 @@ async function handleProviderRoute(c, route, options, state) {
             requestId,
             requestModel,
             requestBody: measuredRequestBody,
+            ...canonicalRequestEvidence,
             apiKeyHash,
             expectCompletion: true,
             ...canonicalAnnotationFields(annotation, operationId.value),
@@ -408,6 +410,7 @@ async function handleProviderRoute(c, route, options, state) {
             requestId,
             requestModel,
             requestBody: measuredRequestBody,
+            ...canonicalRequestEvidence,
             apiKeyHash,
             expectCompletion: true,
             ...canonicalAnnotationFields(annotation, operationId.value),
@@ -444,6 +447,7 @@ async function handleProviderRoute(c, route, options, state) {
             requestId,
             requestModel,
             requestBody: measuredRequestBody,
+            ...canonicalRequestEvidence,
             apiKeyHash,
             expectCompletion: true,
             ...canonicalAnnotationFields(annotation, operationId.value),
@@ -493,6 +497,7 @@ async function handleProviderRoute(c, route, options, state) {
             requestId,
             requestModel,
             requestBody: measuredRequestBody,
+            ...canonicalRequestEvidence,
             apiKeyHash,
             expectCompletion: true,
             ...canonicalAnnotationFields(annotation, operationId.value),
@@ -524,6 +529,7 @@ async function handleProviderRoute(c, route, options, state) {
         requestId,
         requestModel,
         requestBody: measuredRequestBody,
+        ...canonicalRequestEvidence,
         apiKeyHash,
         expectCompletion: true,
         ...canonicalAnnotationFields(annotation, operationId.value),
@@ -817,6 +823,19 @@ function providerRequestBodyText(parsedBody, rawBodyText, candidateBody) {
     if (typeof candidateBody !== "string")
         return rawBodyText;
     return candidateBody === JSON.stringify(parsedBody) ? rawBodyText : candidateBody;
+}
+function providerVisibleRequestBody(request, fallback) {
+    if (request.canonicalRequestBody)
+        return request.canonicalRequestBody;
+    if (typeof request.init.body !== "string")
+        return fallback;
+    return parseJsonRecord(request.init.body) ?? fallback;
+}
+function providerRequestGenerationEvidence(provider, originalBody) {
+    if (provider !== "gemini")
+        return undefined;
+    const evidence = geminiSchemaSanitizationEvidence(sanitizeGeminiGenerateContentPayload(originalBody).changes);
+    return evidence ? { geminiSchemaSanitization: evidence } : undefined;
 }
 function withAnthropicMessagesProviderCompatibility(body) {
     const output = { ...body };

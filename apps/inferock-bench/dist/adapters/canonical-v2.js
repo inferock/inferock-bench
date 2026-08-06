@@ -54,6 +54,7 @@ export function captureMonotonicTimestamp() {
 export function canonicalRequest(input, provider, providerSurface) {
     const providerRequestId = providerRequestIdFromHeaders(input.headers);
     const requestHeaders = sanitizedRequestHeaders(input.requestHeaders);
+    const requestFields = requestFieldsWithGenerationEvidence(input, providerSurface);
     return {
         tenantId: input.tenantId,
         provider,
@@ -74,8 +75,19 @@ export function canonicalRequest(input, provider, providerSurface) {
         ...(input.outputSchemaVersion ? { outputSchemaVersion: input.outputSchemaVersion } : {}),
         ...(input.factualityContract ? { factualityContract: input.factualityContract } : {}),
         ...measuredEntityFields(input, provider),
-        ...extractRequestFields(input.requestBody, providerSurface),
+        ...requestFields,
         ...(requestHeaders ? { sanitizedHeaders: requestHeaders } : {}),
+    };
+}
+function requestFieldsWithGenerationEvidence(input, providerSurface) {
+    const fields = extractRequestFields(input.requestBody, providerSurface);
+    const generation = {
+        ...(fields.generation ?? {}),
+        ...(input.requestGenerationEvidence ?? {}),
+    };
+    return {
+        ...fields,
+        ...(Object.keys(generation).length > 0 ? { generation } : {}),
     };
 }
 function measuredEntityFields(input, provider) {
@@ -581,7 +593,7 @@ function compareCodeUnits(left, right) {
         return 1;
     return 0;
 }
-function requestBodyHash(body) {
+export function requestBodyHash(body) {
     return `${REQUEST_BODY_HASH_ALGORITHM}:${sha256Hex(stableJson(body))}`;
 }
 function canonicalRequestBodyForHash(body, providerSurface) {

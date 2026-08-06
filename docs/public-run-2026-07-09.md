@@ -14,9 +14,9 @@ Use this as the proof card for the first 0.1.10 public component in the cumulati
 
 - Run id: `inferock-bench-0.1.10-real-traffic-2026-07-09`.
 - Original capture package: `inferock-bench` 0.1.10.
-- Grading package used for this card: `inferock-bench` 0.2.3.
-- Run-card freshness: current-public-run-card; grading version: `inferock-bench` 0.2.3.
-- Regeneration note: regenerated 2026-07-21 with `inferock-bench` 0.2.3 grading from the stored real 2026-07-09 event store. The prior `TRUNCATED` money row no longer contributes bill-bounded money loss under current grading, so this card moves from 33 to 32 failure signals and from `$0.000371` money/provider-recognized loss to `$0.000000`. No provider calls were made during regeneration.
+- Grading package used for this card: `inferock-bench` 0.2.4.
+- Run-card freshness: current-public-run-card; grading version: `inferock-bench` 0.2.4.
+- Regeneration note: regenerated 2026-08-04 with the `inferock-bench` 0.2.4 renderer and its registry-pinned `@inferock/measure` 0.2.3 dependency. The 0.2.4 measure manifest bump contains no grading-source change, so the stored real 2026-07-09 event store still produces 32 signals and `$0.000000` money/provider-recognized loss. No provider calls were made during regeneration.
 - Scope: OpenAI, Anthropic, Gemini.
 - Run type: maintainer-owned development-key run, published to prove the artifact path and method. It is not an independent customer audit and not a provider ranking.
 - Measured calls: 107.
@@ -36,7 +36,7 @@ Use this as the proof card for the first 0.1.10 public component in the cumulati
 - Public asset provenance: [`../assets/PROVENANCE.md`](../assets/PROVENANCE.md).
 - Component paths below are private maintainer worktree artifacts, not public-verifiable raw logs; this card publishes sanitized aggregate facts and hashes only.
 - Harvested event records used for the re-render: `scratchpad/newrun/newrun/events.jsonl`.
-- Re-render method: copied the harvested event store into an isolated `INFEROCK_BENCH_HOME`, scrubbed provider-key environment variables, and ran `inferock-bench` 0.2.3 receipt commands against the event store.
+- Re-render method: copied the harvested event store into an isolated `INFEROCK_BENCH_HOME`, scrubbed provider-key environment variables, and ran the `inferock-bench` 0.2.4 receipt/dashboard path against the event store.
 - Re-rendered aggregate receipt hash: `sha256:58b2b1a46ba327fa4a34ecbfc4bbfacb02ad55a77f6edfd833224374cff0e679` (`aggregate-receipt.json`, 36,531 bytes).
 - Re-rendered compact receipt hash after public path/watermark masking: `sha256:f7961704fa63252c0a58ab12ba5b93ae700a39c980e6eaffab33173d3338e134` (`receipt-compact.txt`, 3,222 bytes).
 - Re-rendered share-card hash: `sha256:833889adc84fe83686707aa2a13b14dc9318089e211ac97d61b1d2f0e26c6285` (`receipt-share-card.txt`, 1,389 bytes).

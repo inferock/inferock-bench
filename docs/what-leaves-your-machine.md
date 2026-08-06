@@ -37,7 +37,9 @@ flowchart LR
 
 For OpenAI traffic, the proxy sends the request to the configured OpenAI base URL and defaults to `https://api.openai.com/v1`. For Anthropic traffic, it sends the request to the configured Anthropic base URL and defaults to `https://api.anthropic.com/v1`. For Gemini traffic, it sends the request to the configured Gemini base URL and defaults to `https://generativelanguage.googleapis.com/v1beta`. For OpenRouter traffic, it sends the request to the configured OpenRouter base URL and defaults to `https://openrouter.ai/api/v1`. Those base URLs can be overridden with local environment variables, including `INFEROCK_BENCH_OPENROUTER_BASE_URL` for OpenRouter.
 
-There is no separate Inferock cloud call in the request path. The provider sees the request you asked `inferock-bench` to proxy, because that is how the benchmark measures real traffic.
+There is no separate Inferock cloud call in the request path. The provider sees the provider-compatible body produced by the local adapter, which can differ from the body your SDK sent to localhost: OpenAI compatibility can rename output-token controls, remove unsupported temperature/metadata, and request stream usage; Anthropic removes unsupported response-format/metadata fields and model-specific temperature; Gemini converts to GenerateContent and sanitizes unsupported schema keywords; OpenRouter injects its pinned routing block. The exact rewrite boundary is listed in [Measurement Philosophy](../MEASUREMENT-PHILOSOPHY.md#provider-visible-compatibility-rewrites).
+
+The local event's `bodyHash` is computed from the normalized provider-visible JSON after those rewrites, and request evidence fields are extracted from that same post-rewrite body. The full request prompt/messages are not stored.
 
 ## Real-agent mode downloads
 
@@ -95,7 +97,7 @@ Provider keys come from local environment variables or from the local config fil
 
 You can move that directory with `INFEROCK_BENCH_HOME`.
 
-When `inferock-bench` writes the config file, it writes it with `0600` permissions and then applies `chmod 0600`. The dashboard and API status show provider keys only in masked form. Environment-variable keys are read from your process environment and are not written back to the config file unless you save a key through the dashboard setup flow.
+When `inferock-bench` writes the config file, it writes and fsyncs a same-directory temporary file at `0600`, then atomically renames it over the prior config. The dashboard and API status show provider keys only in masked form. Environment-variable keys are read from your process environment and are not written back to the config file unless you save a key through the dashboard setup flow.
 
 ## Local bench key
 

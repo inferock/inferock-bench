@@ -26,6 +26,7 @@ export interface AdapterCanonicalInput {
   readonly requestId: string;
   readonly requestModel: string;
   readonly requestBody: JsonRecord;
+  readonly requestGenerationEvidence?: JsonRecord;
   readonly apiKeyHash?: string;
   readonly expectCompletion?: boolean;
   readonly retryCorrelationId?: string;
@@ -59,6 +60,7 @@ export interface AdapterStreamInput {
   readonly requestId: string;
   readonly requestModel: string;
   readonly requestBody: JsonRecord;
+  readonly requestGenerationEvidence?: JsonRecord;
   readonly apiKeyHash?: string;
   readonly expectCompletion?: boolean;
   readonly retryCorrelationId?: string;

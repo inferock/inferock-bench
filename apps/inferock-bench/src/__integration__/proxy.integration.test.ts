@@ -12,6 +12,7 @@ import {
   type ProviderFetch,
 } from "../proxy.js";
 import { BenchRequestAnnotationRegistry } from "../coverage-suite/runner-annotations.js";
+import { requestBodyHash } from "../adapters/canonical-v2.js";
 import type { EventStore, StoredBenchEvent } from "../storage.js";
 
 class MemoryStore implements EventStore {
@@ -327,13 +328,21 @@ describe("inferock-bench proxy", () => {
 
   it("bench-proxy-provider-compatibility: forwards OpenAI chat through the request builder", async () => {
     const store = new MemoryStore();
+    const originalBody = {
+      model: "gpt-5-mini",
+      messages: [{ role: "user", content: "measure this local request" }],
+      max_tokens: 64,
+      temperature: 0,
+      metadata: { suite: "coverage" },
+    };
+    const providerBody = {
+      model: "gpt-5-mini",
+      messages: [{ role: "user", content: "measure this local request" }],
+      max_completion_tokens: 64,
+    };
     const providerFetch: ProviderFetch = async (url, init) => {
       expect(url).toBe("https://api.openai.com/v1/chat/completions");
-      expect(JSON.parse(String(init.body))).toEqual({
-        model: "gpt-5-mini",
-        messages: [{ role: "user", content: "measure this local request" }],
-        max_completion_tokens: 64,
-      });
+      expect(JSON.parse(String(init.body))).toEqual(providerBody);
       return new Response(JSON.stringify({
         id: "chatcmpl-local",
         model: "gpt-5-mini",
@@ -368,17 +377,16 @@ describe("inferock-bench proxy", () => {
         authorization: "Bearer local",
         "content-type": "application/json",
       },
-      body: JSON.stringify({
-        model: "gpt-5-mini",
-        messages: [{ role: "user", content: "measure this local request" }],
-        max_tokens: 64,
-        temperature: 0,
-        metadata: { suite: "coverage" },
-      }),
+      body: JSON.stringify(originalBody),
     });
 
     expect(response.status).toBe(200);
     expect(store.records).toHaveLength(1);
+    const event = store.records[0]?.event;
+    assertCanonicalV2(event);
+    expect(event.request.bodyHash).toBe(requestBodyHash(providerBody));
+    expect(event.request.bodyHash).not.toBe(requestBodyHash(originalBody));
+    expect(event.request.generation).toEqual({ maxCompletionTokens: 64 });
   });
 
   it("bench-proxy-provider-compatibility: strips Anthropic temperature only for Claude 4.7+/5", async () => {
@@ -831,27 +839,30 @@ describe("inferock-bench proxy", () => {
         },
       },
     };
-
-    const { response, store } = await requestResponsesFixture({
-      requestBody,
-      fixtureName: "success.json",
-      expectedProviderBody: {
-        model: "gpt-5-mini",
-        input: "Return JSON.",
-        max_output_tokens: 128,
-        text: {
-          format: {
-            type: "json_schema",
-            name: "answer",
-            strict: true,
-            schema,
-          },
+    const providerBody = {
+      model: "gpt-5-mini",
+      input: "Return JSON.",
+      max_output_tokens: 128,
+      text: {
+        format: {
+          type: "json_schema",
+          name: "answer",
+          strict: true,
+          schema,
         },
       },
+    };
+
+    const { response, store, event } = await requestResponsesFixture({
+      requestBody,
+      fixtureName: "success.json",
+      expectedProviderBody: providerBody,
     });
 
     expect(response.status).toBe(200);
     expect(store.records).toHaveLength(1);
+    expect(event.request.bodyHash).toBe(requestBodyHash(providerBody));
+    expect(event.request.bodyHash).not.toBe(requestBodyHash(requestBody));
   });
 
   it("bench-proxy-responses-runmeta-annotations: captures local annotations through the shared OpenAI Responses adapter", async () => {

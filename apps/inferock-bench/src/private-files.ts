@@ -1,5 +1,6 @@
-import { chmod, mkdir, writeFile } from "node:fs/promises";
-import { dirname } from "node:path";
+import { randomUUID } from "node:crypto";
+import { chmod, mkdir, open, rename, unlink } from "node:fs/promises";
+import { basename, dirname, join } from "node:path";
 
 export const PRIVATE_DIR_MODE = 0o700;
 export const PRIVATE_FILE_MODE = 0o600;
@@ -23,10 +24,43 @@ export async function writePrivateTextFile(
   } else {
     await ensurePrivateDir(parent);
   }
-  await writeFile(path, content, {
-    encoding: "utf8",
-    flag: options.flag ?? "w",
-    mode: PRIVATE_FILE_MODE,
-  });
-  await chmod(path, PRIVATE_FILE_MODE);
+  if (options.flag === "a") {
+    const file = await open(path, "a", PRIVATE_FILE_MODE);
+    try {
+      await file.chmod(PRIVATE_FILE_MODE);
+      await file.writeFile(content, "utf8");
+    } finally {
+      await file.close();
+    }
+    return;
+  }
+
+  const temporaryPath = join(parent, `.${basename(path)}.${process.pid}.${randomUUID()}.tmp`);
+  let temporaryExists = false;
+  try {
+    const file = await open(temporaryPath, "wx", PRIVATE_FILE_MODE);
+    temporaryExists = true;
+    try {
+      await file.chmod(PRIVATE_FILE_MODE);
+      await file.writeFile(content, "utf8");
+      await file.sync();
+    } finally {
+      await file.close();
+    }
+    await rename(temporaryPath, path);
+    temporaryExists = false;
+    await syncDirectory(parent);
+  } finally {
+    if (temporaryExists) await unlink(temporaryPath).catch(() => undefined);
+  }
+}
+
+async function syncDirectory(path: string): Promise<void> {
+  if (process.platform === "win32") return;
+  const directory = await open(path, "r");
+  try {
+    await directory.sync();
+  } finally {
+    await directory.close();
+  }
 }

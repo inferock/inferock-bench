@@ -159,14 +159,14 @@ export declare const SLA_DEFAULTS: {
     };
     readonly measureDefaultPolicies: {
         readonly brokenOutputJsonMode: "JSON mode defaults to must be parseable JSON.";
-        readonly anthropicTokenCrosscheck: "Anthropic output token cross-check uses the calibrated count_tokens recount when verified, otherwise the conservative gross-bound fallback. Anthropic does not publish a local tokenizer for Claude 3 or later models, and no API returns an independent recount of billed output tokens. Anthropic-side token recounts in this standard are computed against Anthropic's own count_tokens endpoint (documented by Anthropic as an estimate) applied to the delivered output text, with per-model calibration constants and a stated tolerance band; offline estimates use the last tokenizer Anthropic published (Claude 1/2-era, MIT) and are labeled approximate. This is an approximation pending an official public Anthropic tokenizer and will be replaced by it on release.";
+        readonly anthropicTokenCrosscheck: "Anthropic output token cross-check uses the calibrated count_tokens recount when verified, otherwise the conservative gross-bound fallback. Anthropic does not publish a local tokenizer for Claude 3 or later models, and no API returns an independent recount of billed output tokens. Anthropic-side recounts use Anthropic's count_tokens estimate on delivered output. Per-model overhead and tolerance are calibrated only against the pinned local Xenova tokenizer and delivered text; billed usage is excluded, and tolerance is capped at 16 tokens. The residual limitation is that count_tokens remains provider-assisted and the local Claude 1/2-era tokenizer is approximate, so correlated or systematic tokenizer bias can remain. Evidence is capped at grade B pending an official current public Anthropic tokenizer.";
         readonly duplicateRequestId: "Bench groups events by tenant/provider/request ID for duplicate evidence.";
         readonly latency: "Bench applies the segmented Inferock default latency standard to every timed call.";
         readonly securityGovernance: "Bench surfaces provider safety and exact secret evidence as evidence-only overlays.";
         readonly contentFilter: "Bench surfaces provider content-filter evidence as an evidence-only overlay.";
         readonly streamTermination: "Bench surfaces stream terminal-state anomalies as evidence-only overlays.";
         readonly retryAmplification: "Bench surfaces captured retry evidence as an evidence-only overlay.";
-        readonly servedModelMismatch: "Bench surfaces provider-response served-model mismatches as identity triage unless billing evidence proves an overcharge delta.";
+        readonly servedModelMismatch: "Identity-only served-model mismatch on a priced call receives the Inferock-standard whole-call floor as unrecognized money loss; provider-recognized recovery remains $0 unless billing evidence proves an overcharge delta.";
     };
     readonly sourceRegister: {
         readonly "UX-NIELSEN": "Nielsen Norman Group response-time limits: 0.1s, 1s, 10s.";

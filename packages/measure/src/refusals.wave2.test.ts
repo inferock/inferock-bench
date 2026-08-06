@@ -52,7 +52,7 @@ describe("wave2 Anthropic refusal billing invariants", () => {
     );
   });
 
-  it("anthropic-mid-stream-refusal: keeps partial-output refusals as refundable candidates", () => {
+  it("anthropic-mid-stream-refusal: keeps partial-output refusals in the unrecognized floor", () => {
     const event = anthropicRefusalEvent({
       requestId: "req-anthropic-mid-stream-refusal",
       content: "Here is partial output that must be discarded.",
@@ -62,12 +62,49 @@ describe("wave2 Anthropic refusal billing invariants", () => {
     expect(detectRefusal(event)).toMatchObject({
       code: "REFUSAL_BILLED",
       failureClass: "refusal",
-      status: "candidate",
-      evidenceGrade: "refundable_candidate",
-      creditCandidate: true,
+      status: "triage_only",
+      evidenceGrade: "triage_only",
+      creditCandidate: false,
+      providerRecoverableLossUsd: 0,
       evidence: {
         tier: "provider_anthropic",
         refusalBillingMode: "mid_stream_billed",
+        documentedBillingEvidence: false,
+        providerOwedClaim: false,
+      },
+    });
+    expect(runStatelessDetectors(event)[0]).toMatchObject({
+      code: "REFUSAL_BILLED",
+      evidenceGrade: "unrecognized_standard_loss",
+      providerRecognizedLossUsd: 0,
+      recognitionGapUsd: runStatelessDetectors(event)[0]?.standardLossUsd,
+    });
+  });
+
+  it("anthropic-mid-stream-observed-charge: does not become provider-recognized without a documented no-charge rule", () => {
+    const event = anthropicRefusalEvent({
+      requestId: "req-anthropic-mid-stream-observed-charge",
+      content: "Here is partial output that must be discarded.",
+      output: 12,
+    });
+    registerObservedCharge({
+      tenantId: TENANT_ID,
+      provider: "anthropic",
+      requestId: "req-anthropic-mid-stream-observed-charge",
+      chargedUsd: 0.00412,
+    });
+
+    expect(detectRefusal(event)).toMatchObject({
+      code: "REFUSAL_BILLED",
+      status: "triage_only",
+      evidenceGrade: "triage_only",
+      creditCandidate: false,
+      observedChargeUsd: 0.00412,
+      providerRecoverableLossUsd: 0,
+      evidence: {
+        chargeEvidence: "observed_charge",
+        documentedBillingEvidence: false,
+        providerOwedClaim: false,
       },
     });
   });

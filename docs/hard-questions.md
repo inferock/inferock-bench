@@ -17,7 +17,7 @@ From the exposure-split presentation forward, the receipt headline is `spent $X 
 
 For the exact formulas, see [Paid-loss arithmetic](loss-arithmetic.md).
 
-The public 2026-07-10 cumulative card shows the current 0.2.3 read: `$7.15` spent, `$0.03` headline money loss (stored exact `$0.026464`), `~2.9 min` time loss, and `$16.80` cache-discount invoice-check exposure labeled "verify your invoice." That card is an issue-weighted adaptive traffic mix; failures/signals are receipt findings rather than unique calls, and invoice-check exposure is separate from booked money loss. The older 2026-07-06 card remains published as a historical pre-split artifact.
+The public 2026-08-05 cumulative addendum shows the current 0.2.4 read: `$8.43` spent, `$0.03` headline money loss (`0.3%`), `~2.9 min` time loss, and `$18.88` cache-discount invoice-check exposure labeled "verify your invoice." That card is an issue-weighted adaptive traffic mix; failures/signals are receipt findings rather than unique calls, and invoice-check exposure is separate from booked money loss. The 2026-07-10 run15 card and 2026-07-06 pre-split card remain published as historical artifacts.
 
 ## Q2. Why should anyone accept a standard written by the company that built the benchmark?
 
@@ -61,7 +61,7 @@ The right behavior is versioned evolution, not silent edits. Standard changes re
 
 ## Q11. What evidence backs the Anthropic token recount?
 
-Anthropic does not publish a current local tokenizer for Claude 3+ or an independent billed-output recount API. The current method is provider-assisted grade B: it uses Anthropic `messages/count_tokens` on delivered assistant output with runtime calibration, tolerance bands, and provider-recognized `$0` unless separate provider or invoice evidence accepts it. See the Anthropic token caveat in [signals.md](../spec/signals.md#anthropic_token_crosscheck).
+Anthropic does not publish a current local tokenizer for Claude 3+ or an independent billed-output recount API. The current method is provider-assisted grade B: it uses Anthropic `messages/count_tokens` on delivered assistant output, calibrates only against the pinned billed-independent local estimator, caps tolerance at 16 tokens, and keeps provider-recognized recovery at `$0` unless separate provider or invoice evidence accepts it. `count_tokens` and the old local tokenizer can still share or carry systematic bias; see the full caveat in [signals.md](../spec/signals.md#anthropic_token_crosscheck).
 
 ## Q12. How are cache discounts and duplicate request IDs reported?
 
@@ -77,7 +77,8 @@ Do not post raw `events.jsonl`. Share compact receipts or sanitized run facts; e
 
 ## What to read next
 
-- [Public run card](public-run-2026-07-10.md) for the current aggregate rows behind the public screenshots.
+- [Current public run card addendum](public-run-2026-08-05.md) for the 1,303-row aggregate behind the public screenshots.
+- [Historical run15 component card](public-run-2026-07-10.md) for the published task/provider breakdown and the superseded 1,268-row snapshot.
 - [Historical public run card](public-run-2026-07-06.md) for the 2026-07-06 pre-exposure-split aggregate rows.
 - [The Inferock Standard](../spec/standard.md) for the rulebook that defines spent, bill-bounded money loss, exposure, provider-recognized recovery, recognition gap, and time loss.
 - [What leaves your machine](what-leaves-your-machine.md) before sharing receipts or event-derived evidence.

@@ -8,6 +8,10 @@ import {
 import { openAiResponsesAdapter } from "@inferock/measure/provider-adapters/openai-responses";
 import { anthropicAdapter, ANTHROPIC_VERSION } from "./adapters/anthropic.js";
 import { geminiAdapter } from "./adapters/gemini.js";
+import {
+  geminiSchemaSanitizationEvidence,
+  sanitizeGeminiGenerateContentPayload,
+} from "./adapters/gemini-schema.js";
 import { openAiAdapter } from "./adapters/openai.js";
 import { captureMonotonicTimestamp } from "./adapters/canonical-v2.js";
 import {
@@ -512,9 +516,9 @@ async function handleProviderRoute(
     }
     throw error;
   }
-  const measuredRequestBody = route.provider === "openrouter"
-    ? providerRequest.canonicalRequestBody ?? body
-    : body;
+  const measuredRequestBody = providerVisibleRequestBody(providerRequest, body);
+  const requestGenerationEvidence = providerRequestGenerationEvidence(route.provider, body);
+  const canonicalRequestEvidence = requestGenerationEvidence ? { requestGenerationEvidence } : {};
   const budgetLease = acquireBenchKeyCallBudget(acceptedBenchKey.grant);
   if (!budgetLease.ok) {
     const endedAt = captureMonotonicTimestamp();
@@ -524,6 +528,7 @@ async function handleProviderRoute(
       requestId,
       requestModel,
       requestBody: measuredRequestBody,
+      ...canonicalRequestEvidence,
       apiKeyHash,
       expectCompletion: true,
       ...canonicalAnnotationFields(annotation, operationId.value),
@@ -566,6 +571,7 @@ async function handleProviderRoute(
       requestId,
       requestModel,
       requestBody: measuredRequestBody,
+      ...canonicalRequestEvidence,
       apiKeyHash,
       expectCompletion: true,
       ...canonicalAnnotationFields(annotation, operationId.value),
@@ -608,6 +614,7 @@ async function handleProviderRoute(
       requestId,
       requestModel,
       requestBody: measuredRequestBody,
+      ...canonicalRequestEvidence,
       apiKeyHash,
       expectCompletion: true,
       ...canonicalAnnotationFields(annotation, operationId.value),
@@ -657,6 +664,7 @@ async function handleProviderRoute(
       requestId,
       requestModel,
       requestBody: measuredRequestBody,
+      ...canonicalRequestEvidence,
       apiKeyHash,
       expectCompletion: true,
       ...canonicalAnnotationFields(annotation, operationId.value),
@@ -688,6 +696,7 @@ async function handleProviderRoute(
     requestId,
     requestModel,
     requestBody: measuredRequestBody,
+    ...canonicalRequestEvidence,
     apiKeyHash,
     expectCompletion: true,
     ...canonicalAnnotationFields(annotation, operationId.value),
@@ -1043,6 +1052,26 @@ function providerRequestBodyText(
 ): string {
   if (typeof candidateBody !== "string") return rawBodyText;
   return candidateBody === JSON.stringify(parsedBody) ? rawBodyText : candidateBody;
+}
+
+function providerVisibleRequestBody(
+  request: ProviderFetchRequest,
+  fallback: JsonRecord,
+): JsonRecord {
+  if (request.canonicalRequestBody) return request.canonicalRequestBody;
+  if (typeof request.init.body !== "string") return fallback;
+  return parseJsonRecord(request.init.body) ?? fallback;
+}
+
+function providerRequestGenerationEvidence(
+  provider: ProviderName,
+  originalBody: JsonRecord,
+): JsonRecord | undefined {
+  if (provider !== "gemini") return undefined;
+  const evidence = geminiSchemaSanitizationEvidence(
+    sanitizeGeminiGenerateContentPayload(originalBody).changes,
+  );
+  return evidence ? { geminiSchemaSanitization: evidence } : undefined;
 }
 
 function withAnthropicMessagesProviderCompatibility(body: JsonRecord): JsonRecord {

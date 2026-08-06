@@ -144,6 +144,7 @@ export function canonicalRequest(
 ): CanonicalEventV2["request"] {
   const providerRequestId = providerRequestIdFromHeaders(input.headers);
   const requestHeaders = sanitizedRequestHeaders(input.requestHeaders);
+  const requestFields = requestFieldsWithGenerationEvidence(input, providerSurface);
   return {
     tenantId: input.tenantId,
     provider,
@@ -164,8 +165,23 @@ export function canonicalRequest(
     ...(input.outputSchemaVersion ? { outputSchemaVersion: input.outputSchemaVersion } : {}),
     ...(input.factualityContract ? { factualityContract: input.factualityContract } : {}),
     ...measuredEntityFields(input, provider),
-    ...extractRequestFields(input.requestBody, providerSurface),
+    ...requestFields,
     ...(requestHeaders ? { sanitizedHeaders: requestHeaders } : {}),
+  };
+}
+
+function requestFieldsWithGenerationEvidence(
+  input: CanonicalInput,
+  providerSurface: ProviderSurface,
+): NormalizedRequestFields {
+  const fields = extractRequestFields(input.requestBody, providerSurface);
+  const generation = {
+    ...(fields.generation ?? {}),
+    ...(input.requestGenerationEvidence ?? {}),
+  };
+  return {
+    ...fields,
+    ...(Object.keys(generation).length > 0 ? { generation } : {}),
   };
 }
 
@@ -804,7 +820,7 @@ function compareCodeUnits(left: string, right: string): number {
   return 0;
 }
 
-function requestBodyHash(body: JsonRecord): string {
+export function requestBodyHash(body: JsonRecord): string {
   return `${REQUEST_BODY_HASH_ALGORITHM}:${sha256Hex(stableJson(body))}`;
 }
 

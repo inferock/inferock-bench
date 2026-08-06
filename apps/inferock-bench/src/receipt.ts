@@ -26,6 +26,8 @@ import {
 import {
   BENCH_RECEIPT_SCHEMA_VERSION,
   BENCH_RECEIPT_VERSION,
+  INFEROCK_STANDARD_CHANGELOG_ENTRY,
+  INFEROCK_STANDARD_VERSION,
   LEGACY_BENCH_RECEIPT_SCHEMA_VERSION,
 } from "./receipt-schema.js";
 
@@ -42,6 +44,8 @@ export const LOCAL_RECEIPT_LOCALITY: ReceiptLocality = {
 export interface ReceiptBundle {
   readonly schemaVersion: typeof BENCH_RECEIPT_SCHEMA_VERSION;
   readonly version: typeof BENCH_RECEIPT_VERSION;
+  readonly standardVersion: typeof INFEROCK_STANDARD_VERSION;
+  readonly standardChangelogEntry: typeof INFEROCK_STANDARD_CHANGELOG_ENTRY;
   readonly title: string;
   readonly generatedAt: string;
   readonly period: BenchSummary["period"];
@@ -98,6 +102,8 @@ export function createReceiptBundle(summary: BenchSummary): ReceiptBundle {
   return {
     schemaVersion: BENCH_RECEIPT_SCHEMA_VERSION,
     version: BENCH_RECEIPT_VERSION,
+    standardVersion: INFEROCK_STANDARD_VERSION,
+    standardChangelogEntry: INFEROCK_STANDARD_CHANGELOG_ENTRY,
     title:
       `Money loss ${formatUsd(summary.moneyTotals.standardLossUsd)}; time lost ${formatApproxTimeLost(summary.durationTotals.timeLossMs)}`,
     generatedAt: new Date().toISOString(),
@@ -164,6 +170,8 @@ export function migrateReceiptBundle(value: ReceiptBundle | LegacyReceiptBundleV
   return {
     schemaVersion: BENCH_RECEIPT_SCHEMA_VERSION,
     version: BENCH_RECEIPT_VERSION,
+    standardVersion: INFEROCK_STANDARD_VERSION,
+    standardChangelogEntry: INFEROCK_STANDARD_CHANGELOG_ENTRY,
     title: value.title ?? "legacy receipt migrated to money and time ledgers",
     generatedAt: value.generatedAt ?? new Date().toISOString(),
     period: value.period ?? { since: null, until: value.generatedAt ?? new Date().toISOString() },
@@ -234,6 +242,7 @@ export function renderReceipt(input: ReceiptBundle | LegacyReceiptBundleV1, comp
     ...exposures.map(renderExposureLine),
     bundle.title,
     `period: ${bundle.period.since ?? "beginning"} to ${bundle.period.until}`,
+    `standard: ${bundle.standardVersion} · changelog: ${bundle.standardChangelogEntry} · SLA defaults: ${bundle.assumptions.standardVersion}`,
     trafficLine,
     guideLine,
     `money-native standard loss ${moneySplit.total} | ${ESTIMATED_RECOVERABLE_LABEL} ${moneySplit.parts.providerRecognized} | money recognition gap ${moneySplit.parts.recognitionGap}`,

@@ -1,8 +1,9 @@
 import { createHash } from "node:crypto";
-import { mkdir, readFile, stat, writeFile } from "node:fs/promises";
+import { mkdir, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
 import { createServer, type IncomingMessage, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import playwright, { type Page } from "@playwright/test";
 import { normalizeCanonicalEvent, type CanonicalEventV2 } from "@inferock/measure/canonical-event";
 import { SLA_DEFAULTS } from "@inferock/measure/sla-defaults";
@@ -15,16 +16,23 @@ import { createReceiptBundle, renderReceipt, type ReceiptBundle } from "../src/r
 import { formatUsd, summarizeBenchEvents, type BenchSummary } from "../src/summary.js";
 import type { EventStore, StoredBenchEvent } from "../src/storage.js";
 
-const SCRATCHPAD_ROOT = "/tmp/claude-1000/-home-ubuntu-repo-governance-gateway/ff089d77-c5be-4910-9bc2-a8ba64ffb391/scratchpad/projhero";
+const scriptDir = dirname(fileURLToPath(import.meta.url));
+const repoRoot = resolve(scriptDir, "../../..");
+const SCRATCHPAD_ROOT = resolve(repoRoot, "scratchpad/projection-hero-024");
 const benchKey = "ibl_projection_capture_key_1234567890";
 const projectionCaptureManagementAccessToken = "projection-hero-capture-management-token";
-const runId = "projection-hero-vaudit-50k";
+const runId = "projection-hero-audit-125k-024";
 const deviceScaleFactor = 2;
 
 interface CaptureOptions {
   readonly output: string;
   readonly narrowOutput: string;
   readonly metadataOnly: boolean;
+  readonly videoOutput?: string;
+  readonly benchHomeOutput?: string;
+  readonly compactTextOutput?: string;
+  readonly layerOutputDir?: string;
+  readonly basisOutput?: string;
 }
 
 interface ProjectionPayloads {
@@ -35,6 +43,9 @@ interface ProjectionPayloads {
   readonly runsPayload: Record<string, unknown>;
   readonly basisMarkdown: string;
   readonly scenario: ScenarioMetadata;
+  readonly scenarioRecords: readonly StoredBenchEvent[];
+  readonly chargeObservationFile: string;
+  readonly compactText: string;
 }
 
 interface CaptureClip {
@@ -42,6 +53,24 @@ interface CaptureClip {
   readonly y: number;
   readonly width: number;
   readonly height: number;
+}
+
+interface LayerCaptureSpec {
+  readonly id: string;
+  readonly selectors: readonly string[];
+  readonly padding?: number;
+}
+
+interface LayerCapture {
+  readonly id: string;
+  readonly selectors: readonly string[];
+  readonly file: string;
+  readonly outputPath: string;
+  readonly sha256: string;
+  readonly bytes: number;
+  readonly text: string;
+  readonly cssBox: CaptureClip;
+  readonly clip: CaptureClip;
 }
 
 class MemoryStore implements EventStore {
@@ -60,6 +89,11 @@ function parseArgs(argv: readonly string[]): CaptureOptions {
   let output = resolve(SCRATCHPAD_ROOT, "snapshot.png");
   let narrowOutput = resolve(SCRATCHPAD_ROOT, "snapshot-narrow.png");
   let metadataOnly = false;
+  let videoOutput: string | undefined;
+  let benchHomeOutput: string | undefined;
+  let compactTextOutput: string | undefined;
+  let layerOutputDir: string | undefined;
+  let basisOutput: string | undefined;
 
   for (let index = 0; index < argv.length; index += 1) {
     const arg = argv[index];
@@ -74,12 +108,32 @@ function parseArgs(argv: readonly string[]): CaptureOptions {
       index += 1;
     } else if (arg === "--metadata-only") {
       metadataOnly = true;
+    } else if (arg === "--video-output") {
+      if (!value) throw new Error("missing value for --video-output");
+      videoOutput = resolve(value);
+      index += 1;
+    } else if (arg === "--bench-home-output") {
+      if (!value) throw new Error("missing value for --bench-home-output");
+      benchHomeOutput = resolve(value);
+      index += 1;
+    } else if (arg === "--compact-text-output") {
+      if (!value) throw new Error("missing value for --compact-text-output");
+      compactTextOutput = resolve(value);
+      index += 1;
+    } else if (arg === "--layer-output-dir") {
+      if (!value) throw new Error("missing value for --layer-output-dir");
+      layerOutputDir = resolve(value);
+      index += 1;
+    } else if (arg === "--basis-output") {
+      if (!value) throw new Error("missing value for --basis-output");
+      basisOutput = resolve(value);
+      index += 1;
     } else {
       throw new Error(`unknown option ${arg}`);
     }
   }
 
-  return { output, narrowOutput, metadataOnly };
+  return { output, narrowOutput, metadataOnly, videoOutput, benchHomeOutput, compactTextOutput, layerOutputDir, basisOutput };
 }
 
 interface ChargeObservation {
@@ -126,17 +180,17 @@ interface ScenarioBuild {
   >;
 }
 
-const scenarioGeneratedAt = "2026-07-20T04:58:22.000Z";
+const scenarioGeneratedAt = "2026-08-04T18:24:00.000Z";
 const scenarioPeriodSince = new Date("2026-07-01T00:00:00.000Z");
 const scenarioPeriodUntil = new Date("2026-07-31T23:59:59.000Z");
 const scenarioTenantId = "tenant-projhero-example";
 const scenarioProvider = "openai" as const;
 const scenarioModel = "gpt-5.5";
-const fixedExampleSpendUsd = 49_673.82;
-const exampleCallCount = 1_270;
-const moneyExampleCalls = 62;
-const latencyExampleCalls = 43;
-const invoiceExposureExampleCalls = 24;
+const fixedExampleSpendUsd = 124_863.47;
+const exampleCallCount = 2_743;
+const moneyExampleCalls = 156;
+const latencyExampleCalls = 97;
+const invoiceExposureExampleCalls = 61;
 const externalAuditReviewedSpendUsd = 34_000_000;
 const externalAuditOverchargeUsd = 1_700_000;
 const externalAuditRate = externalAuditOverchargeUsd / externalAuditReviewedSpendUsd;
@@ -205,11 +259,13 @@ async function projectionPayloads(): Promise<ProjectionPayloads> {
     },
   };
 
+  const compactText = renderReceipt(receiptBundle, true);
+
   return {
     summaryPayload: { summary, setup, dashboardState: "calls-flowing" },
     rowsPayload: { rows: summary.rows },
     callsPayload: { limit: 8, calls: [] },
-    receiptPayload: { bundle: receiptBundle, compactText: renderReceipt(receiptBundle, true) },
+    receiptPayload: { bundle: receiptBundle, compactText },
     runsPayload: {
       runs: [{
         runId,
@@ -224,6 +280,9 @@ async function projectionPayloads(): Promise<ProjectionPayloads> {
     },
     basisMarkdown: projectionBasisMarkdown(metadata),
     scenario: metadata,
+    scenarioRecords: scenario.records,
+    chargeObservationFile,
+    compactText,
   };
 }
 
@@ -558,7 +617,7 @@ function projectionBasisMarkdown(metadata: ScenarioMetadata): string {
     "## Forward Chain",
     "",
     `- Fixed user-chosen input premise: ${formatUsd(metadata.fixedExampleSpendUsd)}/mo example spend.`,
-    `- Scenario call count chosen before aggregation: ${metadata.exampleCalls} total example calls = ${metadata.moneyExampleCalls} billing-error calls + ${metadata.latencyExampleCalls} latency calls + ${metadata.invoiceExposureExampleCalls} cache-read exposure calls + ${metadata.fillerExampleCalls} normal traffic calls.`,
+    `- Scenario call count chosen before aggregation: ${metadata.exampleCalls.toLocaleString("en-US")} total example calls = ${metadata.moneyExampleCalls.toLocaleString("en-US")} billing-error calls + ${metadata.latencyExampleCalls.toLocaleString("en-US")} latency calls + ${metadata.invoiceExposureExampleCalls.toLocaleString("en-US")} cache-read exposure calls + ${metadata.fillerExampleCalls.toLocaleString("en-US")} normal traffic calls.`,
     "- The billing-error, latency, and cache-read exposure calls are generated first from fixed formulas. Their money loss, time loss, and invoice-check exposure outputs are then accepted as pipeline aggregates.",
     "- Normal traffic calls are the only balancing class. They consume the remaining spend so the receipt title matches the fixed spend premise; they do not carry loss or exposure signals.",
     "- No parameter is adjusted toward a loss, time, or exposure output after the real bench pipeline aggregates the scenario.",
@@ -566,21 +625,21 @@ function projectionBasisMarkdown(metadata: ScenarioMetadata): string {
     "## Scenario Output",
     "",
     `- Title-line spend scale: ${formatUsd(metadata.actualProviderSpendUsd)}/mo.`,
-    `- Example calls: ${metadata.exampleCalls}. Real customer calls measured by this scenario: 0.`,
+    `- Example calls: ${metadata.exampleCalls.toLocaleString("en-US")}. Real customer calls measured by this scenario: 0.`,
     `- Money loss: ${moneySplit.total} aggregated from ${metadata.moneyExampleCalls} cache charge-observation example calls.`,
     `- Estimated recoverable money: ${moneySplit.providerRecognized}; money recognition gap: ${moneySplit.recognitionGap}.`,
     `- Time loss: ${formatSeconds(metadata.timeLossMs)} (${formatApproxMinutes(metadata.timeLossMs)}) aggregated from ${metadata.latencyExampleCalls} latency example calls.`,
     `- Invoice-check exposure: ${formatUsd(metadata.invoiceCheckExposureUsd)} aggregated from ${metadata.invoiceExposureExampleCalls} cache-read example calls.`,
-    `- Surfaces watched: ${metadata.watchedSurfaces} / ${metadata.totalSurfaces}; this is the bench coverage summary for this example event set.`,
-    `- Approx at your rate: ${formatUsd(metadata.timeLossMs / millisecondsPerHour * defaultTimeValueUsdPerHour)} from ${formatSeconds(metadata.timeLossMs)} at the local default ${formatUsd(defaultTimeValueUsdPerHour)}/hr time-value assumption.`,
+    `- Surfaces watched: ${metadata.watchedSurfaces}/${metadata.totalSurfaces}; this is the bench coverage summary for this example event set.`,
+    `- Approx at your rate: ${formatUsd(metadata.timeLossMs / millisecondsPerHour * defaultTimeValueUsdPerHour)} from ${formatSeconds(metadata.timeLossMs)} at the local default \`$${defaultTimeValueUsdPerHour}/hr\` time-value assumption.`,
     "",
     "## Money-Loss Calibration",
     "",
     `- External audit anchor: public reports cite roughly ${formatUsd(metadata.externalAuditOverchargeUsd)} in overcharges across ${formatUsd(metadata.externalAuditReviewedSpendUsd)} of reviewed AI spend.`,
     `- Derived class-of-spend incidence: ${formatUsd(metadata.externalAuditOverchargeUsd)} / ${formatUsd(metadata.externalAuditReviewedSpendUsd)} = ${(metadata.externalAuditRate * 100).toFixed(1)}%.`,
-    "- Forward scenario class: 62 cache-creation invoice rows use cache-write token counts `12,400,000 + ((i * 317,111) mod 4,700,000) + ((i mod 6) * 53,219)` and overcharge multipliers `44.5% + (((i * 17) mod 9) * 1.1pp) + ((i mod 4) * 0.27pp)`, plus a small invoice-line surcharge.",
+    `- Forward scenario class: ${metadata.moneyExampleCalls} cache-creation invoice rows use cache-write token counts \`12,400,000 + ((i * 317,111) mod 4,700,000) + ((i mod 6) * 53,219)\` and overcharge multipliers \`44.5% + (((i * 17) mod 9) * 1.1pp) + ((i mod 4) * 0.27pp)\`, plus a small invoice-line surcharge.`,
     `- Pipeline result: ${formatUsd(metadata.moneyLossUsd)} / ${formatUsd(metadata.actualProviderSpendUsd)} = ${moneyShare.toFixed(3)}%, inside the external-audit 5% class.`,
-    `- Estimated recoverable calibration: the cited audit reports roughly ${(metadata.historicallyCreditedWhenDisputedRate * 100).toFixed(0)}% credited when customers disputed; ${metadata.moneyExampleCalls} x ${(metadata.historicallyCreditedWhenDisputedRate * 100).toFixed(0)}% = ${metadata.moneyExampleCalls * metadata.historicallyCreditedWhenDisputedRate}, rounded to ${metadata.providerRecognizedBillingErrorCalls} provider-recognized billing-error rows.`,
+    `- Estimated recoverable calibration: the cited audit reports roughly ${(metadata.historicallyCreditedWhenDisputedRate * 100).toFixed(0)}% credited when customers disputed; ${metadata.moneyExampleCalls} x ${(metadata.historicallyCreditedWhenDisputedRate * 100).toFixed(0)}% = ${(metadata.moneyExampleCalls * metadata.historicallyCreditedWhenDisputedRate).toFixed(1)}, rounded to ${metadata.providerRecognizedBillingErrorCalls} provider-recognized billing-error rows.`,
     `- Estimated recoverable shape: those ${metadata.providerRecognizedBillingErrorCalls} rows set \`dashboardEligible: true\` on their observed invoice charge inputs, so the pipeline books their own overcharge deltas as estimated recoverable. The remaining ${metadata.moneyExampleCalls - metadata.providerRecognizedBillingErrorCalls} billing-error rows stay \`dashboardEligible: false\`, so their deltas remain in the recognition gap.`,
     `- Display split rule: the receipt rounds the total first, then allocates residual cents to split components by largest fractional remainder, so ${moneySplit.providerRecognized} + ${moneySplit.recognitionGap} = ${moneySplit.total}. Raw stored values remain exact: provider-recognized ${metadata.providerRecognizedUsd.toFixed(6)}; raw recognition gap ${metadata.recognitionGapUsd.toFixed(6)}.`,
     "- Pipeline path: synthetic cache-creation calls plus durable charge observations are fed to `summarizeBenchEvents`; the `CACHE_RATE_ANOMALY` row aggregates overcharge deltas. The total is not computed as spend times a rate in the renderer.",
@@ -589,15 +648,15 @@ function projectionBasisMarkdown(metadata: ScenarioMetadata): string {
     "",
     "- No public AI billing audit rate for latency incidence was found. The scenario therefore states its own latency mix instead of claiming an external incidence rate.",
     "- Anchor: public provider materials describe latency/throughput service targets, for example 99% above token-per-second floors and 5-minute interval latency calculations. The local bench default for interactive streaming non-reasoning calls is `10s + outputTokens * 23ms`.",
-    "- Forward scenario class: 43 successful latency calls use output tokens `110 + ((i * 37) mod 280)` and excess latency `7,900ms + ((i * 2,653) mod 17,200ms) + ((i mod 6) * 417ms)` above the local default.",
+    `- Forward scenario class: ${metadata.latencyExampleCalls} successful latency calls use output tokens \`110 + ((i * 37) mod 280)\` and excess latency \`7,900ms + ((i * 2,653) mod 17,200ms) + ((i mod 6) * 417ms)\` above the local default.`,
     `- Pipeline path: ${metadata.latencyExampleCalls} successful example calls exceed that local default by a total of ${metadata.timeLossMs.toLocaleString("en-US")}ms. The receipt reports duration loss only; estimated recoverable time stays 0 because no first-party credit basis is configured.`,
-    `- Time-value translation visible in the receipt: ${metadata.timeLossMs.toLocaleString("en-US")}ms / ${millisecondsPerHour.toLocaleString("en-US")}ms per hour x ${formatUsd(defaultTimeValueUsdPerHour)}/hr = ${formatUsd(metadata.timeLossMs / millisecondsPerHour * defaultTimeValueUsdPerHour)}.`,
+    `- Time-value translation visible in the receipt: ${metadata.timeLossMs.toLocaleString("en-US")}ms / ${millisecondsPerHour.toLocaleString("en-US")}ms per hour x $${defaultTimeValueUsdPerHour}/hr = ${formatUsd(metadata.timeLossMs / millisecondsPerHour * defaultTimeValueUsdPerHour)}.`,
     "- The $92/hr default comes from `SLA_DEFAULTS.timeValueRate`, whose source note references BLS software-developer wage data and BLS private-industry benefit share. It remains editable in the product.",
     "",
     "## Invoice-Check Exposure Calibration",
     "",
     "- Exposure is separate from money loss. It is the cache-discount / billing-interpretation class that says what to verify against an invoice, not what to add to standard-loss dollars.",
-    "- Forward scenario class: 24 cache-read calls use token counts `8,900,000 + ((i * 811,009) mod 6,700,000) + ((i mod 5) * 133,337)`.",
+    `- Forward scenario class: ${metadata.invoiceExposureExampleCalls} cache-read calls use token counts \`8,900,000 + ((i * 811,009) mod 6,700,000) + ((i mod 5) * 133,337)\`.`,
     `- Cache-read token total: ${metadata.cacheReadExposureTokens.toLocaleString("en-US")}.`,
     `- Pricing basis from the code-backed registry: ${scenarioModel} full input ${formatUsd(openAiGpt55FullInputUsdPerMillion)}/M tokens and cache read ${formatUsd(openAiGpt55CacheReadUsdPerMillion)}/M tokens, delta ${formatUsd(cacheDelta)}/M.`,
     `- Pipeline path: ${metadata.cacheReadExposureTokens.toLocaleString("en-US")} x ${formatUsd(cacheDelta)}/M = ${formatUsd(metadata.invoiceCheckExposureUsd)} via the native ` + "`CACHE_DISCOUNT_AT_RISK` exposure path.",
@@ -606,7 +665,7 @@ function projectionBasisMarkdown(metadata: ScenarioMetadata): string {
     "",
     "- Synthetic scenario calls are labeled as example calls/findings in the receipt render.",
     "- Real customer calls measured by this scenario: 0.",
-    "- The banner and receipt title carry the visible illustrative disclosure. Per-card stamps were intentionally removed.",
+    "- The required banner and receipt title carry the visible illustrative disclosure; downstream fields retain explicit Example labels.",
     "- Competitor/provider names are omitted from the image; source names live here on the basis page.",
     "- Renderer-mode contract: a shippable illustrative export must carry an explicit illustrative marker in the data payload, not only a UI relabel, so exported JSON cannot masquerade as measured data.",
     "",
@@ -696,6 +755,7 @@ async function startProjectionServer(payloads: ProjectionPayloads): Promise<{ re
   const paths: BenchPaths = {
     homeDir: resolve(SCRATCHPAD_ROOT, ".inferock-bench-projection-capture"),
     configFile: resolve(SCRATCHPAD_ROOT, ".inferock-bench-projection-capture/config"),
+    legacyConfigFile: resolve(SCRATCHPAD_ROOT, ".inferock-bench-projection-capture/config.json"),
     eventsFile: resolve(SCRATCHPAD_ROOT, ".inferock-bench-projection-capture/events.jsonl"),
     receiptsDir: resolve(SCRATCHPAD_ROOT, ".inferock-bench-projection-capture/receipts"),
   };
@@ -744,7 +804,7 @@ function closeServer(server: Server): () => Promise<void> {
 async function freezePage(page: Page): Promise<void> {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.addInitScript(() => {
-    const fixedNow = new Date("2026-07-20T02:24:49.000Z").getTime();
+    const fixedNow = new Date("2026-08-04T18:24:00.000Z").getTime();
     const NativeDate = Date;
     class FixedDate extends NativeDate {
       constructor(...args: ConstructorParameters<typeof Date>) {
@@ -769,11 +829,12 @@ async function openProjectionReceipt(page: Page, baseUrl: string, scenario: Scen
   await assertTestIdText(page, "illustrative-projection-label", "Illustrative example - synthetic scenario through the real bench pipeline");
   await assertTestIdText(page, "illustrative-projection-not-measured", "Not measured by Inferock, not a guarantee, not a bill audit.");
   await assertTestIdText(page, "spent-headline", formatUsd(scenario.actualProviderSpendUsd));
-  await assertTestIdText(page, "money-headline-standard", moneySplit.total);
-  await assertTestIdText(page, "time-headline", formatApproxTimeLost(scenario.timeLossMs));
+  await assertTestIdText(page, "money-headline-standard", `${moneySplit.total} (${(scenario.moneyLossUsd / scenario.actualProviderSpendUsd * 100).toFixed(1)}%)`);
+  await assertTestIdText(page, "receipt-time-loss", formatApproxTimeLost(scenario.timeLossMs));
+  await assertTestIdText(page, "recoverable-headline", moneySplit.providerRecognized);
+  await assertTestIdText(page, "recognition-gap-headline", moneySplit.recognitionGap);
   await assertTestIdText(page, "receipt-provider-recognized", moneySplit.providerRecognized);
   await assertTestIdText(page, "receipt-gap", moneySplit.recognitionGap);
-  await assertTestIdText(page, "invoice-check-exposure-headline", formatUsd(scenario.invoiceCheckExposureUsd));
   await assertTestIdText(page, "receipt-invoice-check-exposure", formatUsd(scenario.invoiceCheckExposureUsd));
   await assertTestIdText(page, "receipt-calls", scenario.exampleCalls.toLocaleString("en-US"));
   await assertTestIdText(page, "receipt-provider-spend", formatUsd(scenario.actualProviderSpendUsd));
@@ -833,11 +894,24 @@ async function applyStaticCaptureMode(page: Page): Promise<void> {
 async function assertNoHorizontalOverflow(page: Page): Promise<void> {
   const overflow = await page.locator(".page").evaluate((element) => {
     const htmlElement = element as HTMLElement;
+    const pageRect = htmlElement.getBoundingClientRect();
+    const pageStyle = window.getComputedStyle(htmlElement);
+    const stage = document.querySelector("#doneStage") as HTMLElement | null;
+    const stageRect = stage?.getBoundingClientRect();
     return {
       scrollWidth: htmlElement.scrollWidth,
       clientWidth: htmlElement.clientWidth,
       bodyScrollWidth: document.body.scrollWidth,
       viewportWidth: window.innerWidth,
+      page: { left: pageRect.left, right: pageRect.right, width: pageRect.width, paddingLeft: pageStyle.paddingLeft, paddingRight: pageStyle.paddingRight, boxSizing: pageStyle.boxSizing },
+      stage: stageRect ? { left: stageRect.left, right: stageRect.right, width: stageRect.width, cssWidth: stage ? window.getComputedStyle(stage).width : null } : null,
+      offenders: Array.from(document.querySelectorAll("*"))
+        .map((candidate) => {
+          const rect = (candidate as HTMLElement).getBoundingClientRect();
+          return { selector: (candidate as HTMLElement).id || candidate.className || candidate.tagName, left: rect.left, right: rect.right, width: rect.width };
+        })
+        .filter((candidate) => candidate.left < -1 || candidate.right > window.innerWidth + 1)
+        .slice(0, 8),
     };
   });
   if (overflow.scrollWidth > overflow.clientWidth + 1) {
@@ -878,19 +952,138 @@ async function projectionClip(page: Page): Promise<CaptureClip> {
   });
 }
 
+const projectionLayerSpecs: readonly LayerCaptureSpec[] = [
+  { id: "illustrative-banner", selectors: ['[data-testid="illustrative-projection-banner"]'], padding: 8 },
+  { id: "deviation-wedge", selectors: ['[data-testid="deviation-wedge"]'], padding: 12 },
+  { id: "headline-spend", selectors: ['[data-testid="spent-headline"]'], padding: 18 },
+  { id: "headline-money-loss", selectors: ['[data-testid="money-headline-standard"]'], padding: 18 },
+  { id: "headline-recoverable", selectors: ['[data-testid="recoverable-headline"]'], padding: 18 },
+  { id: "headline-recognition-gap", selectors: ['[data-testid="recognition-gap-headline"]'], padding: 18 },
+  { id: "receipt-card", selectors: [".receipt-card"], padding: 12 },
+  { id: "row-money-loss", selectors: ["#receiptStandardLossLabel", '[data-testid="receipt-standard-loss"]'], padding: 10 },
+  { id: "row-recoverable", selectors: ["#receiptRecognizedLabel", '[data-testid="receipt-provider-recognized"]'], padding: 10 },
+  { id: "row-provider-gap", selectors: ["#receiptGapLabel", '[data-testid="receipt-gap"]'], padding: 10 },
+  { id: "row-duration-loss", selectors: ["#receiptDurationLossLabel", '[data-testid="receipt-time-loss"]'], padding: 10 },
+  { id: "row-invoice-exposure", selectors: ["#receiptInvoiceCheckExposureLedgerLabel", '[data-testid="receipt-invoice-check-exposure"]'], padding: 10 },
+  { id: "row-surfaces", selectors: ['[data-testid="receipt-surfaces"]'], padding: 10 },
+  { id: "row-provider-spend", selectors: ["#receiptProviderSpendLabel", '[data-testid="receipt-provider-spend"]'], padding: 10 },
+  { id: "row-calls", selectors: ["#receiptCallsLabel", '[data-testid="receipt-calls"]'], padding: 10 },
+  { id: "row-failures", selectors: ["#receiptFailuresLabel", '[data-testid="receipt-failures"]'], padding: 10 },
+];
+
+async function captureDomLayers(input: {
+  readonly page: Page;
+  readonly baseClip: CaptureClip;
+  readonly outputDir: string;
+  readonly specs: readonly LayerCaptureSpec[];
+}): Promise<Record<string, unknown>> {
+  await rm(input.outputDir, { recursive: true, force: true });
+  await mkdir(input.outputDir, { recursive: true });
+  const layers: LayerCapture[] = [];
+  for (const spec of input.specs) {
+    const layerClip = await layerClipForSelectors(input.page, input.baseClip, spec);
+    const file = `${spec.id}.png`;
+    const outputPath = resolve(input.outputDir, file);
+    await input.page.screenshot({ path: outputPath, fullPage: false, clip: layerClip.clip });
+    const bytes = (await stat(outputPath)).size;
+    const sha256 = createHash("sha256").update(await readFile(outputPath)).digest("hex");
+    layers.push({
+      id: spec.id,
+      selectors: spec.selectors,
+      file,
+      outputPath,
+      sha256: `sha256:${sha256}`,
+      bytes,
+      text: layerClip.text,
+      cssBox: layerClip.cssBox,
+      clip: layerClip.clip,
+    });
+  }
+  const manifest = {
+    manifestVersion: 1,
+    captureMethod: "Playwright region screenshots clipped from the real inferock-bench DOM after the full capture values were asserted.",
+    deviceScaleFactor,
+    baseClip: input.baseClip,
+    layers,
+  };
+  await writeFile(resolve(input.outputDir, "manifest.json"), `${JSON.stringify(manifest, null, 2)}\n`, "utf8");
+  return manifest;
+}
+
+async function layerClipForSelectors(
+  page: Page,
+  baseClip: CaptureClip,
+  spec: LayerCaptureSpec,
+): Promise<{ readonly clip: CaptureClip; readonly cssBox: CaptureClip; readonly text: string }> {
+  return await page.evaluate(({ selectors, padding, base }) => {
+    const rects: DOMRect[] = [];
+    const texts: string[] = [];
+    for (const selector of selectors) {
+      const element = document.querySelector(selector) as HTMLElement | null;
+      if (!element) throw new Error(`layer selector not found: ${selector}`);
+      const rect = element.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) throw new Error(`layer selector has empty box: ${selector}`);
+      rects.push(rect);
+      const text = element.textContent?.replace(/\s+/gu, " ").trim();
+      if (text) texts.push(text);
+    }
+    const left = Math.min(...rects.map((rect) => rect.left));
+    const top = Math.min(...rects.map((rect) => rect.top));
+    const right = Math.max(...rects.map((rect) => rect.right));
+    const bottom = Math.max(...rects.map((rect) => rect.bottom));
+    const clipLeft = Math.max(0, Math.floor(left - padding));
+    const clipTop = Math.max(0, Math.floor(top - padding));
+    const clipRight = Math.min(window.innerWidth, Math.ceil(right + padding));
+    const clipBottom = Math.min(window.innerHeight, Math.ceil(bottom + padding));
+    const clip = {
+      x: clipLeft,
+      y: clipTop,
+      width: clipRight - clipLeft,
+      height: clipBottom - clipTop,
+    };
+    if (clip.width <= 0 || clip.height <= 0) throw new Error(`invalid layer clip for ${selectors.join(",")}`);
+    return {
+      clip,
+      cssBox: {
+        x: clipLeft - base.x,
+        y: clipTop - base.y,
+        width: clip.width,
+        height: clip.height,
+      },
+      text: texts.join(" | "),
+    };
+  }, { selectors: spec.selectors, padding: spec.padding ?? 8, base: baseClip });
+}
+
 async function captureOne(input: {
   readonly baseUrl: string;
   readonly outputPath: string;
   readonly viewport: { readonly width: number; readonly height: number };
   readonly staticCaptureMode?: boolean;
   readonly scenario: ScenarioMetadata;
+  readonly videoOutput?: string;
+  readonly layerOutputDir?: string;
 }): Promise<Record<string, unknown>> {
-  const browser = await playwright.chromium.launch({ args: ["--disable-dev-shm-usage"] });
+  const browser = await playwright.chromium.launch({ args: ["--disable-dev-shm-usage", "--disable-lcd-text"] });
   try {
-    const page = await browser.newPage({
-      viewport: input.viewport,
-      deviceScaleFactor,
-    });
+    const context = input.videoOutput
+      ? await browser.newContext({
+        viewport: input.viewport,
+        deviceScaleFactor,
+        recordVideo: {
+          dir: dirname(input.videoOutput),
+          size: input.viewport,
+        },
+      })
+      : null;
+    const page = context
+      ? await context.newPage()
+      : await browser.newPage({
+        viewport: input.viewport,
+        deviceScaleFactor,
+      });
+    const recordedVideo = page.video();
+    if (input.videoOutput) await mkdir(dirname(input.videoOutput), { recursive: true });
     await openProjectionReceipt(page, input.baseUrl, input.scenario);
     if (input.staticCaptureMode) await applyStaticCaptureMode(page);
     await assertNoHorizontalOverflow(page);
@@ -901,7 +1094,29 @@ async function captureOne(input: {
     const bytes = (await stat(input.outputPath)).size;
     if (bytes < 20_000) throw new Error(`projection screenshot too small: ${bytes} bytes`);
     const sha256 = createHash("sha256").update(await readFile(input.outputPath)).digest("hex");
+    const layerManifest = input.layerOutputDir
+      ? await captureDomLayers({
+        page,
+        baseClip: clip,
+        outputDir: input.layerOutputDir,
+        specs: projectionLayerSpecs,
+      })
+      : undefined;
     await page.close();
+    if (context) await context.close();
+    let video: Record<string, unknown> | undefined;
+    if (input.videoOutput && recordedVideo) {
+      const tempVideoPath = await recordedVideo.path();
+      await rm(input.videoOutput, { force: true });
+      await rename(tempVideoPath, input.videoOutput);
+      const videoBytes = (await stat(input.videoOutput)).size;
+      video = {
+        outputPath: input.videoOutput,
+        bytes: videoBytes,
+        size: input.viewport,
+        captureMethod: "Playwright recordVideo from the real inferock-bench dashboard receipt renderer with illustrative scenario records.",
+      };
+    }
     return {
       outputPath: input.outputPath,
       sha256: `sha256:${sha256}`,
@@ -911,16 +1126,55 @@ async function captureOne(input: {
       viewport: input.viewport,
       deviceScaleFactor,
       captureMethod: "Playwright screenshot of the real inferock-bench dashboard receipt renderer with illustrative scenario records passed through summarizeBenchEvents.",
+      ...(layerManifest ? { layerManifest } : {}),
+      ...(video ? { video } : {}),
     };
   } finally {
     await browser.close();
   }
 }
 
+async function writeScenarioHome(payloads: ProjectionPayloads, homeDir: string): Promise<Record<string, unknown>> {
+  const eventsFile = resolve(homeDir, "events.jsonl");
+  const receiptsDir = resolve(homeDir, "receipts");
+  const configFile = resolve(homeDir, "config");
+  const eventsText = `${payloads.scenarioRecords.map((record) => JSON.stringify(record)).join("\n")}\n`;
+  await rm(homeDir, { recursive: true, force: true });
+  await mkdir(receiptsDir, { recursive: true });
+  await writeFile(eventsFile, eventsText, "utf8");
+  await writeFile(configFile, `${JSON.stringify({
+    benchKey,
+    coverageTest: { chargeObservationFile: payloads.chargeObservationFile },
+  }, null, 2)}\n`, "utf8");
+  return {
+    homeDir,
+    eventsFile,
+    configFile,
+    legacyConfigFile: resolve(homeDir, "config.json"),
+    receiptsDir,
+    events: payloads.scenarioRecords.length,
+    sha256: `sha256:${createHash("sha256").update(eventsText).digest("hex")}`,
+  };
+}
+
 async function main(options: CaptureOptions): Promise<void> {
   const payloads = await projectionPayloads();
+  const extra: Record<string, unknown> = {};
+  if (options.benchHomeOutput) {
+    extra.benchHome = await writeScenarioHome(payloads, options.benchHomeOutput);
+  }
+  if (options.compactTextOutput) {
+    await mkdir(dirname(options.compactTextOutput), { recursive: true });
+    await writeFile(options.compactTextOutput, payloads.compactText, "utf8");
+    extra.compactTextOutput = options.compactTextOutput;
+  }
+  if (options.basisOutput) {
+    await mkdir(dirname(options.basisOutput), { recursive: true });
+    await writeFile(options.basisOutput, payloads.basisMarkdown, "utf8");
+    extra.basisOutput = options.basisOutput;
+  }
   if (options.metadataOnly) {
-    console.log(JSON.stringify({ scenario: payloads.scenario }, null, 2));
+    console.log(JSON.stringify({ scenario: payloads.scenario, ...extra }, null, 2));
     return;
   }
   const server = await startProjectionServer(payloads);
@@ -932,6 +1186,8 @@ async function main(options: CaptureOptions): Promise<void> {
       viewport: { width: 1280, height: 1900 },
       staticCaptureMode: true,
       scenario: payloads.scenario,
+      videoOutput: options.videoOutput,
+      layerOutputDir: options.layerOutputDir,
     });
     const narrow = await captureOne({
       baseUrl,
@@ -939,7 +1195,7 @@ async function main(options: CaptureOptions): Promise<void> {
       viewport: { width: 390, height: 3600 },
       scenario: payloads.scenario,
     });
-    console.log(JSON.stringify({ desktop, narrow, scenario: payloads.scenario }, null, 2));
+    console.log(JSON.stringify({ desktop, narrow, scenario: payloads.scenario, ...extra }, null, 2));
   } finally {
     await server.close();
   }

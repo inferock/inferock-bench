@@ -18,7 +18,7 @@ export default defineConfig({
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
     launchOptions: {
-      args: ["--disable-dev-shm-usage"],
+      args: ["--disable-dev-shm-usage", "--disable-lcd-text"],
     },
   },
   projects: [

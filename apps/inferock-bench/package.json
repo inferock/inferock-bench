@@ -1,6 +1,6 @@
 {
   "name": "inferock-bench",
-  "version": "0.2.3",
+  "version": "0.2.4",
   "description": "Local LLM cost-tracking proxy for OpenAI, Anthropic, Gemini, and pinned OpenRouter calls with token usage, failure, and billing-integrity receipts.",
   "private": false,
   "license": "FSL-1.1-ALv2",
@@ -60,15 +60,12 @@
     "capture:projection-hero": "tsx scripts/capture-projection-hero.ts",
     "coverage:derive-baseline": "tsx src/coverage-suite/derive-token-baseline.ts",
     "test": "vitest run",
-    "e2e": "playwright test",
-    "test:integration": "vitest run --config vitest.integration.config.ts",
-    "lint": "eslint src/ scripts/ playwright.config.ts e2e/ --max-warnings 0",
     "typecheck": "tsc --noEmit",
     "clean": "rm -rf dist coverage e2e/test-results e2e/results"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.110.0",
-    "@inferock/measure": "0.2.3",
+    "@inferock/measure": "0.2.4",
     "@hono/node-server": "^1.14.0",
     "ajv": "^8.17.1",
     "hono": "^4.7.0",

@@ -63,6 +63,13 @@ describe("built-in coverage-suite runner", () => {
     });
 
     expect(result.receipt.schemaVersion).toBe(SPEEDTEST_RECEIPT_SCHEMA_VERSION);
+    expect(result.receipt).toMatchObject({
+      standardVersion: "v0.2.1",
+      standardChangelogEntry: "spec/CHANGELOG.md#v024---2026-08-05",
+    });
+    expect(renderSpeedTestReceipt(result.receipt)).toContain(
+      "standard: v0.2.1 · changelog: spec/CHANGELOG.md#v024---2026-08-05",
+    );
     expect(result.receipt.run).toMatchObject({
       runId: "run-speed-test",
       status: "completed",

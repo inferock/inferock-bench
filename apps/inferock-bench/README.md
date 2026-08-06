@@ -10,8 +10,8 @@ Full docs, screenshots, and the public standard live at https://github.com/infer
 | --- | --- |
 | Run the local proxy | [Quickstart](#quickstart) |
 | See command surface | [Commands](#commands) |
-| Understand the trust boundary | [What leaves your machine](../../docs/what-leaves-your-machine.md) |
-| Read the receipt rulebook | [The Inferock Standard](../../spec/standard.md) |
+| Understand the trust boundary | [What leaves your machine](https://github.com/inferock/inferock-bench/blob/main/docs/what-leaves-your-machine.md) |
+| Read the receipt rulebook | [The Inferock Standard](https://github.com/inferock/inferock-bench/blob/main/spec/standard.md) |
 
 ## Quickstart
 
@@ -97,6 +97,6 @@ Built by Bharath Koneti ([LinkedIn](https://www.linkedin.com/in/bharathkoneti/),
 
 ## What to read next
 
-- [Root README](../../README.md) for screenshots, the public run card, and the docs map.
-- [Key handling](../../docs/key-handling.md) before saving provider credentials.
-- [Coverage test methodology](../../docs/coverage-test-methodology.md) before running the complete test battery.
+- [Root README](https://github.com/inferock/inferock-bench/blob/main/README.md) for screenshots, the public run card, and the docs map.
+- [Key handling](https://github.com/inferock/inferock-bench/blob/main/docs/key-handling.md) before saving provider credentials.
+- [Coverage test methodology](https://github.com/inferock/inferock-bench/blob/main/docs/coverage-test-methodology.md) before running the complete test battery.

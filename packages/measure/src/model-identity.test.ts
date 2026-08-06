@@ -425,6 +425,27 @@ describe("served model mismatch detection", () => {
 
     expect(detectServedModelMismatch(event)).toBeNull();
   });
+
+  it("escapes terminal control and format characters in rendered model evidence", () => {
+    const hostileServedModel = "gpt-5.4-mini\u001b]52;c;Y2xpcGJvYXJk\u0007\u202e";
+    const event = normalizeCanonicalEvent(v2Event({
+      request: {
+        requestedModel: "gpt-5.4",
+        model: "gpt-5.4",
+      },
+      response: {
+        servedModel: hostileServedModel,
+        servedModelSource: "provider_response",
+      },
+    }));
+
+    const signal = detectServedModelMismatch(event);
+    const computationTrace = signal?.evidence.computationTrace as { readonly oneLine?: string } | undefined;
+
+    expect(computationTrace?.oneLine).toContain("\\u001b]52;c;Y2xpcGJvYXJk\\u0007\\u202e");
+    expect(computationTrace?.oneLine).not.toMatch(/[\p{Cc}\p{Cf}]/u);
+    expect(signal?.valueJson).toMatchObject({ servedModel: hostileServedModel });
+  });
 });
 
 function pricedMismatchEvent(overrides: {

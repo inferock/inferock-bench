@@ -230,7 +230,7 @@ export const SLA_DEFAULTS = {
     retryAmplification:
       "Bench surfaces captured retry evidence as an evidence-only overlay.",
     servedModelMismatch:
-      "Bench surfaces provider-response served-model mismatches as identity triage unless billing evidence proves an overcharge delta.",
+      "Identity-only served-model mismatch on a priced call receives the Inferock-standard whole-call floor as unrecognized money loss; provider-recognized recovery remains $0 unless billing evidence proves an overcharge delta.",
   },
   sourceRegister: {
     "UX-NIELSEN": "Nielsen Norman Group response-time limits: 0.1s, 1s, 10s.",

@@ -44,12 +44,20 @@ describe("summary and receipt", () => {
 
     const receipt = createReceiptBundle(summary);
     const rendered = renderReceipt(receipt, true);
+    expect(receipt).toMatchObject({
+      standardVersion: "v0.2.1",
+      standardChangelogEntry: "spec/CHANGELOG.md#v024---2026-08-05",
+      assumptions: { standardVersion: SLA_DEFAULTS.standardVersion },
+    });
     expect(rendered.split("\n")[0]).toBe("priced spend $0.00 · money loss $0.00 · time loss ~0s · invoice-check exposure $0.00");
     expect(rendered.split("\n")[1]).toBe("estimated recoverable (our arithmetic) $0.00 · recognition gap $0.00 · money loss = no priced spend measured");
     expect(rendered).not.toContain("cache discount at risk — verify your invoice:");
     expect(rendered).toContain("failure signals are measurement findings");
     expect(rendered).toContain("a call can produce more than one signal");
     expect(rendered).toContain("Estimated recoverable is Inferock arithmetic from observed events");
+    expect(rendered).toContain(
+      `standard: v0.2.1 · changelog: spec/CHANGELOG.md#v024---2026-08-05 · SLA defaults: ${SLA_DEFAULTS.standardVersion}`,
+    );
     expect(rendered).toContain("Inferock Bench - https://inferock.opiusai.com");
   });
 

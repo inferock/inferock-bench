@@ -279,6 +279,8 @@ function geminiAliasRollover(requested, served) {
         };
 }
 function zeroDollarComputationTrace(input) {
+    const requestedModel = terminalSafe(input.requestedModel);
+    const servedModel = terminalSafe(input.servedModel);
     return {
         methodId: "served_model_mismatch_identity_triage_v1",
         methodVersion: SLA_DEFAULTS.signoff.signedOffAt,
@@ -295,8 +297,16 @@ function zeroDollarComputationTrace(input) {
             providerRecognizedLossUsd: 0,
             recognitionGapUsd: 0,
         },
-        oneLine: `served model mismatch triage: requested ${input.requestedModel}, provider served ${input.servedModel}; no billing basis attached`,
+        oneLine: `served model mismatch triage: requested ${requestedModel}, provider served ${servedModel}; no billing basis attached`,
     };
+}
+function terminalSafe(value) {
+    return value.replace(/[\p{Cc}\p{Cf}]/gu, (character) => {
+        const codePoint = character.codePointAt(0);
+        return codePoint <= 0xffff
+            ? `\\u${codePoint.toString(16).padStart(4, "0")}`
+            : `\\u{${codePoint.toString(16)}}`;
+    });
 }
 function overchargeComputationTrace(input) {
     return {

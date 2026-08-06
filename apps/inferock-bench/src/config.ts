@@ -96,6 +96,7 @@ export async function readBenchConfig(paths: BenchPaths): Promise<BenchConfig> {
     if (isNodeError(error) && error.code === "ENOENT") {
       return readLegacyBenchConfig(paths);
     }
+    if (error instanceof SyntaxError) throw malformedConfigError(paths.configFile, error);
     throw error;
   }
 }
@@ -357,8 +358,16 @@ async function readLegacyBenchConfig(paths: BenchPaths): Promise<BenchConfig> {
     return config;
   } catch (error) {
     if (isNodeError(error) && error.code === "ENOENT") return {};
+    if (error instanceof SyntaxError) throw malformedConfigError(paths.legacyConfigFile, error);
     throw error;
   }
+}
+
+function malformedConfigError(path: string, cause: SyntaxError): Error {
+  return new Error(
+    `Bench config is not valid JSON: ${path}. Move that file aside, then rerun setup to create a fresh config.`,
+    { cause },
+  );
 }
 
 function normalizedKeyUpdate(value: string | null | undefined): string | undefined {

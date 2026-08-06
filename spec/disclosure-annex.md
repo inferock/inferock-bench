@@ -114,6 +114,8 @@ The benchmark requires dimensions such as tier, cache mode, token type, and geog
 
 Providers and customers should share a documented evidence standard for disputed billing classes, including billed-empty or error billing, model substitution, retry storms, and overbilling-rate claims.
 
+The README's third-party audit figures are Vaudit's: its June 2026 launch material reports about $34M of AI invoices reviewed, about $1.7M in overbilling found, and providers crediting roughly 80% of disputes ([Business Wire press release](https://www.businesswire.com/news/home/20260630108235/en/Vaudit-Launches-TokenAudit-to-Recover-Millions-in-Enterprise-Token-Spend-Billing-Errors-From-Anthropic-OpenAI-and-AI-Providers), [TechStartups/The Information re-report](https://techstartups.com/2026/06/25/anthropic-and-openai-customers-overcharged-by-1-7m-in-billing-errors-startup-audit-finds/)). Vaudit sells audit recovery, so these are self-interested-source figures; the refund-rate detail is not independently verified.
+
 The source record says the rejected portion of Vaudit-disputed charges is not publicly documented and may include still-pending disputes. It also records provider public responses via techstartups.com on 2026-06-25 re-reporting The Information. Anthropic is quoted as saying it "does not charge customers for incomplete requests or error messages" and OpenAI is quoted as saying it has "no evidence" those issues are happening among its customers.
 
 The benchmark treats those statements as testable claims for in-path evidence rather than accepting the provider as the sole arbiter of its own ledger.

@@ -2,6 +2,7 @@
   "fixtureNotice": "Spec fixture, not measured claims. All values are illustrative placeholders.",
   "artifact": "the receipt",
   "standardVersion": "v0.2.1",
+  "standardChangelogEntry": "spec/CHANGELOG.md#v024---2026-08-05",
   "denominators": {
     "totalCalls": 1,
     "totalSpendUsd": 0,
@@ -25,5 +26,8 @@
     }
   },
   "exposures": [],
+  "assumptions": {
+    "standardVersion": "sla-defaults-2026-07-20-maintainer-signed"
+  },
   "fixtureRule": "Do not use this fixture as measured dashboard, benchmark, loss report, or receipt data."
 }

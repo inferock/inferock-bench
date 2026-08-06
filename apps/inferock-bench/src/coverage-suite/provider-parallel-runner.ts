@@ -49,11 +49,23 @@ export interface ProviderParallelRunInput {
   readonly consentedAt?: string;
   readonly abortSignal?: AbortSignal;
   readonly onProgress?: (event: CoverageSuiteProgressEvent & { readonly provider?: ProviderName }) => void | Promise<void>;
+  readonly providerRunner?: (input: {
+    readonly provider: ProviderName;
+    readonly providerRunId: string;
+    readonly providerEstimate: CoverageEstimate;
+    readonly abortSignal: AbortSignal;
+  }) => Promise<BuiltInCoverageSuiteRunResult>;
+}
+
+export interface ProviderParallelRunFailure {
+  readonly provider: ProviderName;
+  readonly reason: string;
 }
 
 export interface ProviderParallelRunResult {
   readonly runId: string;
   readonly providerResults: readonly BuiltInCoverageSuiteRunResult[];
+  readonly providerFailures: readonly ProviderParallelRunFailure[];
   readonly receipt: SpeedTestReceiptBundle;
 }
 
@@ -65,12 +77,25 @@ export async function runProviderParallelCoverageSuite(
   const consentedAt = input.consentedAt ?? startedAt;
   const providers = uniqueProviders(input.estimate.selectedModels.map((model) => model.provider));
   const enclosingParallelProviderCount = providers.length;
+  const siblingAbortController = new AbortController();
+  const abortSignal = input.abortSignal
+    ? AbortSignal.any([input.abortSignal, siblingAbortController.signal])
+    : siblingAbortController.signal;
   const agentExecutable = input.estimate.generator === "agent"
     ? await resolveAgentExecutable(input)
     : undefined;
   const jobs = providers.map(async (provider) => {
     const providerRunId = providers.length === 1 ? runId : `${runId}/${provider}`;
     const providerEstimate = estimateForProvider(input, provider);
+    if (input.providerRunner) {
+      const result = await input.providerRunner({
+        provider,
+        providerRunId,
+        providerEstimate,
+        abortSignal,
+      });
+      return withProviderScope(result, provider, enclosingParallelProviderCount);
+    }
     if (agentExecutable) {
       const result = await runAgentCoverageSuite({
         runId: providerRunId,
@@ -91,7 +116,7 @@ export async function runProviderParallelCoverageSuite(
         log: input.log,
         startedAt,
         consentedAt,
-        abortSignal: input.abortSignal,
+        abortSignal,
         onProgress: input.onProgress
           ? async (event) => input.onProgress?.({ ...event, provider })
           : undefined,
@@ -110,29 +135,73 @@ export async function runProviderParallelCoverageSuite(
       log: input.log,
       startedAt,
       consentedAt,
-      abortSignal: input.abortSignal,
+      abortSignal,
       onProgress: input.onProgress
         ? async (event) => input.onProgress?.({ ...event, provider })
         : undefined,
     });
     return withProviderScope(result, provider, enclosingParallelProviderCount);
   });
-  const providerResults = await Promise.all(jobs);
-  const receipt = providerResults.length === 1
+  const settled = await Promise.allSettled(jobs.map(async (job) => {
+    try {
+      return await job;
+    } catch (error) {
+      siblingAbortController.abort(error);
+      throw error;
+    }
+  }));
+  const providerResults = settled.flatMap((result) => result.status === "fulfilled" ? [result.value] : []);
+  const providerFailures = settled.flatMap((result, index): ProviderParallelRunFailure[] => result.status === "rejected"
+    ? [{ provider: providers[index]!, reason: errorMessage(result.reason) }]
+    : []);
+  if (providerResults.length === 0) {
+    const rejectedReasons = settled.flatMap((result) => result.status === "rejected" ? [result.reason] : []);
+    if (rejectedReasons.length === 1) throw rejectedReasons[0];
+    throw new AggregateError(
+      rejectedReasons,
+      providerFailureReason(providerFailures),
+    );
+  }
+  let receipt = providers.length === 1
     ? providerResults[0]!.receipt
     : createCombinedSpeedTestReceiptBundle({
         runId,
         startedAt,
         endedAt: new Date().toISOString(),
         providerReceipts: providerResults.map((result) => result.receipt),
-        parallelProviderCount: providerResults.length,
+        parallelProviderCount: providers.length,
         acceptedEstimate: input.estimate,
       });
+  if (providerFailures.length > 0) {
+    receipt = {
+      ...receipt,
+      run: {
+        ...receipt.run,
+        status: "failed",
+        statusReason: providerFailureReason(providerFailures),
+      },
+      providerScope: {
+        ...receipt.providerScope,
+        selectedProviders: providers,
+        parallelProviderCount: providers.length,
+        localContentionPossible: providers.length > 1,
+      },
+    };
+  }
   return {
     runId,
     providerResults,
+    providerFailures,
     receipt,
   };
+}
+
+function providerFailureReason(failures: readonly ProviderParallelRunFailure[]): string {
+  return `provider run failed: ${failures.map((failure) => `${failure.provider} (${failure.reason})`).join(", ")}`;
+}
+
+function errorMessage(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
 }
 
 function withProviderScope(

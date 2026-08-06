@@ -38,6 +38,8 @@ import {
   coverageSummaryFromSurfaces,
 } from "../summary.js";
 import {
+  INFEROCK_STANDARD_CHANGELOG_ENTRY,
+  INFEROCK_STANDARD_VERSION,
   LEGACY_SPEEDTEST_RECEIPT_SCHEMA_VERSION,
   SPEEDTEST_RECEIPT_SCHEMA_VERSION,
 } from "../receipt-schema.js";
@@ -125,6 +127,8 @@ export interface SpeedTestAgentOrganicTaskReceipt {
 
 export interface SpeedTestReceiptBundle {
   readonly schemaVersion: typeof SPEEDTEST_RECEIPT_SCHEMA_VERSION;
+  readonly standardVersion: typeof INFEROCK_STANDARD_VERSION;
+  readonly standardChangelogEntry: typeof INFEROCK_STANDARD_CHANGELOG_ENTRY;
   readonly run: {
     readonly runId: string;
     readonly status: SpeedTestRunStatus;
@@ -525,6 +529,8 @@ export function createSpeedTestReceiptBundle(input: {
   const selectedProviders = uniqueProviders(input.estimate.selectedModels.map((model) => model.provider));
   return {
     schemaVersion: SPEEDTEST_RECEIPT_SCHEMA_VERSION,
+    standardVersion: INFEROCK_STANDARD_VERSION,
+    standardChangelogEntry: INFEROCK_STANDARD_CHANGELOG_ENTRY,
     run: {
       runId: input.runId,
       status: input.status,
@@ -605,6 +611,8 @@ export function migrateSpeedTestReceiptBundle(value: unknown): SpeedTestReceiptB
   return {
     ...(value as unknown as Omit<SpeedTestReceiptBundle, "schemaVersion" | "totals" | "assumptions" | "rows">),
     schemaVersion: SPEEDTEST_RECEIPT_SCHEMA_VERSION,
+    standardVersion: INFEROCK_STANDARD_VERSION,
+    standardChangelogEntry: INFEROCK_STANDARD_CHANGELOG_ENTRY,
     totals: {
       measuredCalls: numberValue(value.totals.measuredCalls) ?? 0,
       providerSpendUsd,
@@ -875,6 +883,7 @@ export function renderSpeedTestReceipt(bundle: SpeedTestReceiptBundle): string {
       `speed-test status: ${bundle.run.status}${bundle.run.statusReason ? ` (${bundle.run.statusReason})` : ""}`,
       `run: ${bundle.run.runId}`,
       `generator: ${bundle.run.generator}`,
+      speedTestStandardLine(bundle),
       providerScopeLine(bundle, bundle.providerReceipts.length),
       ...(bundle.trafficMix ? [
         `traffic mix total: organic-agent ${bundle.trafficMix.organicAgentTasks} | harness-fill ${bundle.trafficMix.harnessPreconditionTasks} | drift-canary ${bundle.trafficMix.driftCanaryCalls} | sdk-retry ${bundle.trafficMix.sdkRetryWorkerCalls}`,
@@ -901,6 +910,7 @@ export function renderSpeedTestReceipt(bundle: SpeedTestReceiptBundle): string {
     `speed-test status: ${bundle.run.status}${bundle.run.statusReason ? ` (${bundle.run.statusReason})` : ""}`,
     `run: ${bundle.run.runId}`,
     `generator: ${bundle.run.generator}${bundle.agent ? ` (${bundle.agent.name}@${bundle.agent.version}, ${bundle.agent.source})` : ""}`,
+    speedTestStandardLine(bundle),
     providerScopeLine(bundle),
     ...(bundle.trafficMix ? [
       `traffic mix: organic-agent ${bundle.trafficMix.organicAgentTasks} | harness-fill ${bundle.trafficMix.harnessPreconditionTasks} | drift-canary ${bundle.trafficMix.driftCanaryCalls} | sdk-retry ${bundle.trafficMix.sdkRetryWorkerCalls}`,
@@ -923,6 +933,10 @@ export function renderSpeedTestReceipt(bundle: SpeedTestReceiptBundle): string {
     `${bundle.watermark.name} - ${bundle.watermark.url}`,
   ];
   return lines.join("\n");
+}
+
+function speedTestStandardLine(bundle: SpeedTestReceiptBundle): string {
+  return `standard: ${bundle.standardVersion} · changelog: ${bundle.standardChangelogEntry} · SLA defaults: ${bundle.assumptions.standardVersion}`;
 }
 
 function providerLedgerLines(bundle: SpeedTestReceiptBundle): string[] {

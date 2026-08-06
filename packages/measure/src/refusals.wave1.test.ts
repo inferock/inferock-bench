@@ -39,28 +39,41 @@ afterEach(() => {
 });
 
 describe("wave1 refusal signal economics", () => {
-  it("emits REFUSAL_BILLED only for expected-completion provider-native safety evidence with billed usage", () => {
-    const signal = detectStatelessRefusal(providerSafetyEvent([{
+  it("keeps provider-native refusal usage unrecognized without a documented no-charge rule", () => {
+    const event = providerSafetyEvent([{
       kind: "refusal",
       source: "provider",
       reason: "refusal",
       raw: { fieldPath: "choices[0].message.refusal" },
-    }]));
+    }]);
+    const signal = detectStatelessRefusal(event);
 
     expect(signal).toMatchObject({
       code: "REFUSAL_BILLED",
       failureClass: "refusal",
-      status: "candidate",
-      evidenceGrade: "refundable_candidate",
-      creditCandidate: true,
+      status: "triage_only",
+      evidenceGrade: "triage_only",
+      creditCandidate: false,
       pricingStatus: "priced",
+      providerRecoverableLossUsd: 0,
       evidence: {
         tier: "provider_openai",
         chargeEvidence: "provider_usage",
+        refusalBillingMode: "provider_native_without_documented_no_charge_rule",
+        documentedBillingEvidence: false,
+        providerOwedClaim: false,
         providerSafetyKinds: ["refusal"],
       },
     });
-    expect(signal?.providerRecoverableLossUsd).toBeGreaterThan(0);
+    expect(runStatelessDetectors(event)[0]).toMatchObject({
+      code: "REFUSAL_BILLED",
+      evidenceGrade: "unrecognized_standard_loss",
+      providerRecognizedLossUsd: 0,
+      computationTrace: {
+        method: "call_cost_floor_v1",
+        basis: "failed_to_deliver_usable_output",
+      },
+    });
   });
 
   it("keeps regex-only refusals triage-only while classifier evidence remains floor-eligible", () => {

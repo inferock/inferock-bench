@@ -4,11 +4,12 @@ import { CLAUDE_TOKENIZER_ESTIMATOR, CLAUDE_TOKENIZER_LICENSE, CLAUDE_TOKENIZER_
 export { estimateAnthropicOfflineOutputTokens } from "./anthropic-local-tokenizer.js";
 export const ANTHROPIC_COUNT_TOKENS_RECOUNT_METHOD_ID = "anthropic_count_tokens_recount_v1";
 export const ANTHROPIC_COUNT_TOKENS_DOCS_URL = "https://platform.claude.com/docs/en/build-with-claude/token-counting";
-export const ANTHROPIC_TOKEN_CROSSCHECK_CAVEAT = "Anthropic does not publish a local tokenizer for Claude 3 or later models, and no API returns an independent recount of billed output tokens. Anthropic-side token recounts in this standard are computed against Anthropic's own count_tokens endpoint (documented by Anthropic as an estimate) applied to the delivered output text, with per-model calibration constants and a stated tolerance band; offline estimates use the last tokenizer Anthropic published (Claude 1/2-era, MIT) and are labeled approximate. This is an approximation pending an official public Anthropic tokenizer and will be replaced by it on release.";
+export const ANTHROPIC_TOKEN_CROSSCHECK_CAVEAT = "Anthropic does not publish a local tokenizer for Claude 3 or later models, and no API returns an independent recount of billed output tokens. Anthropic-side recounts use Anthropic's count_tokens estimate on delivered output. Per-model overhead and tolerance are calibrated only against the pinned local Xenova tokenizer and delivered text; billed usage is excluded, and tolerance is capped at 16 tokens. The residual limitation is that count_tokens remains provider-assisted and the local Claude 1/2-era tokenizer is approximate, so correlated or systematic tokenizer bias can remain. Evidence is capped at grade B pending an official current public Anthropic tokenizer.";
 export const ANTHROPIC_TOKEN_CROSSCHECK_NOTE = `${ANTHROPIC_TOKEN_CROSSCHECK_CAVEAT} Evidence is capped at provider-assisted grade B; unverified calibration remains gross-bound triage only.`;
 export const ANTHROPIC_OUTPUT_TOKEN_FALLBACK_CHAR_BOUND_MULTIPLIER = 6;
 export const ANTHROPIC_OUTPUT_TOKEN_FALLBACK_OVERHEAD_TOKENS = 16;
 export const ANTHROPIC_TOKEN_CALIBRATION_DEFAULT_MIN_SAMPLES = 8;
+export const ANTHROPIC_TOKEN_CALIBRATION_MAX_TOLERANCE_TOKENS = 16;
 export function createAnthropicTokenCalibrationCache(options = {}) {
     const samplesByModel = new Map();
     const minSampleCount = options.minSampleCount ?? ANTHROPIC_TOKEN_CALIBRATION_DEFAULT_MIN_SAMPLES;
@@ -18,9 +19,7 @@ export function createAnthropicTokenCalibrationCache(options = {}) {
             const localEstimate = estimateAnthropicOfflineOutputTokens(input.deliveredOutputContent);
             const sample = {
                 countedOutputTokens: input.countedOutputTokens,
-                billedVisibleOutputTokens: input.billedVisibleOutputTokens,
                 localOutputTokens: localEstimate.tokens,
-                overheadObservationTokens: input.countedOutputTokens - input.billedVisibleOutputTokens,
                 countTokensSource: input.countTokensSource,
                 observedAt: input.observedAt ?? new Date().toISOString(),
             };
@@ -239,16 +238,20 @@ function calibrationFromSamples(model, samples, minSampleCount) {
     const ratioSamples = samples
         .filter((sample) => sample.localOutputTokens > 0)
         .map((sample) => sample.countedOutputTokens / sample.localOutputTokens);
-    const overheadTokens = Math.max(0, Math.round(median(samples.map((sample) => sample.overheadObservationTokens))));
-    const residuals = samples.map((sample) => Math.abs(sample.billedVisibleOutputTokens - Math.max(0, sample.countedOutputTokens - overheadTokens)));
+    const ratio = ratioSamples.length > 0 ? median(ratioSamples) : 1;
+    const overheadTokens = Math.max(0, Math.round(median(samples.map((sample) => sample.countedOutputTokens - (sample.localOutputTokens * ratio)))));
+    const residuals = samples.map((sample) => Math.abs(sample.countedOutputTokens - ((sample.localOutputTokens * ratio) + overheadTokens)));
+    const learnedTolerance = Math.ceil(mean(residuals) + standardDeviation(residuals));
     return {
         model,
         status: "verified",
         sampleCount: samples.length,
         minSampleCount,
-        ...(ratioSamples.length > 0 ? { ratio: roundRatio(mean(ratioSamples)) } : {}),
+        ...(ratioSamples.length > 0 ? { ratio: roundRatio(ratio) } : {}),
         overheadTokens,
-        toleranceTokens: Math.ceil(mean(residuals) + standardDeviation(residuals)),
+        toleranceTokens: Math.min(ANTHROPIC_TOKEN_CALIBRATION_MAX_TOLERANCE_TOKENS, learnedTolerance),
+        toleranceCapTokens: ANTHROPIC_TOKEN_CALIBRATION_MAX_TOLERANCE_TOKENS,
+        toleranceAnchor: "billed_independent_local_estimator",
         provenance,
     };
 }
@@ -276,6 +279,8 @@ function anthropicTokenMethodMetadata() {
         localEstimatorUrl: CLAUDE_TOKENIZER_SOURCE_URL,
         localEstimatorRevision: CLAUDE_TOKENIZER_REVISION,
         localEstimatorLicense: CLAUDE_TOKENIZER_LICENSE,
+        toleranceAnchor: "billed_independent_local_estimator",
+        toleranceCapTokens: ANTHROPIC_TOKEN_CALIBRATION_MAX_TOLERANCE_TOKENS,
         caveat: ANTHROPIC_TOKEN_CROSSCHECK_CAVEAT,
     };
 }

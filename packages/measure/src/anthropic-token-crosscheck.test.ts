@@ -6,6 +6,7 @@ import {
   ANTHROPIC_OUTPUT_TOKEN_FALLBACK_CHAR_BOUND_MULTIPLIER,
   ANTHROPIC_OUTPUT_TOKEN_FALLBACK_OVERHEAD_TOKENS,
   ANTHROPIC_TOKEN_CROSSCHECK_NOTE,
+  ANTHROPIC_TOKEN_CALIBRATION_MAX_TOLERANCE_TOKENS,
   buildAnthropicTokenCrossCheckSignal,
   createAnthropicTokenCalibrationCache,
   crossCheckAnthropicOutputTokens,
@@ -193,7 +194,6 @@ describe("Anthropic token cross-check", () => {
     expect(cache.addCountTokensSample({
       model,
       deliveredOutputContent: text,
-      billedVisibleOutputTokens: 11,
       countedOutputTokens: 14,
       countTokensSource: "anthropic.messages.count_tokens",
       observedAt: "2026-07-04T12:00:00.000Z",
@@ -201,7 +201,6 @@ describe("Anthropic token cross-check", () => {
     expect(cache.addCountTokensSample({
       model,
       deliveredOutputContent: "Second calibration sample.",
-      billedVisibleOutputTokens: 12,
       countedOutputTokens: 15,
       countTokensSource: "anthropic.messages.count_tokens",
       observedAt: "2026-07-04T12:01:00.000Z",
@@ -209,7 +208,6 @@ describe("Anthropic token cross-check", () => {
     const verified = cache.addCountTokensSample({
       model,
       deliveredOutputContent: "Third calibration sample.",
-      billedVisibleOutputTokens: 13,
       countedOutputTokens: 16,
       countTokensSource: "anthropic.messages.count_tokens",
       observedAt: "2026-07-04T12:02:00.000Z",
@@ -220,7 +218,8 @@ describe("Anthropic token cross-check", () => {
       status: "verified",
       sampleCount: 3,
       minSampleCount: 3,
-      overheadTokens: 3,
+      toleranceAnchor: "billed_independent_local_estimator",
+      toleranceCapTokens: ANTHROPIC_TOKEN_CALIBRATION_MAX_TOLERANCE_TOKENS,
       provenance: {
         source: "runtime_count_tokens",
         countTokensSource: "anthropic.messages.count_tokens",
@@ -230,6 +229,81 @@ describe("Anthropic token cross-check", () => {
     });
     expect(verified.ratio).toBeGreaterThan(0);
     expect(verified.toleranceTokens).toBeGreaterThanOrEqual(0);
+    expect(verified.toleranceTokens).toBeLessThanOrEqual(
+      ANTHROPIC_TOKEN_CALIBRATION_MAX_TOLERANCE_TOKENS,
+    );
+  });
+
+  it("anthropic-crosscheck-constant-billed-inflation: billed samples cannot self-normalize the tolerance", () => {
+    const cache = createAnthropicTokenCalibrationCache();
+    const model = "claude-haiku-4-5-20251001";
+    const calibrationTexts = [
+      "A short calibration answer.",
+      "A second calibration answer with more detail.",
+      "A third ordinary response for the local anchor.",
+      "A fourth delivered answer with stable prose and punctuation.",
+      "A fifth response keeps the sample set varied but non-adversarial.",
+      "A sixth normal output gives the estimator another text length.",
+      "A seventh calibration response remains ordinary application content.",
+      "An eighth delivered response completes the billed-independent sample floor.",
+    ];
+
+    let calibration = cache.calibrationForModel(model);
+    for (const [index, deliveredOutputContent] of calibrationTexts.entries()) {
+      const localTokens = estimateAnthropicOfflineOutputTokens(deliveredOutputContent).tokens;
+      calibration = cache.addCountTokensSample({
+        model,
+        deliveredOutputContent,
+        countedOutputTokens: localTokens + 2,
+        countTokensSource: "anthropic.messages.count_tokens",
+        observedAt: `2026-08-05T12:0${index}:00.000Z`,
+      });
+    }
+
+    expect(calibration).toMatchObject({
+      status: "verified",
+      sampleCount: 8,
+      toleranceAnchor: "billed_independent_local_estimator",
+      toleranceCapTokens: ANTHROPIC_TOKEN_CALIBRATION_MAX_TOLERANCE_TOKENS,
+    });
+    expect(calibration.toleranceTokens).toBeLessThanOrEqual(
+      ANTHROPIC_TOKEN_CALIBRATION_MAX_TOLERANCE_TOKENS,
+    );
+
+    const content = calibrationTexts[7] ?? "ordinary delivered response";
+    const countedOutputTokens = estimateAnthropicOfflineOutputTokens(content).tokens + 2;
+    const constantInflationTokens = 40;
+    const event = buildCanonicalEvent({
+      request: {
+        tenantId: "tenant-anthropic-crosscheck",
+        provider: "anthropic",
+        model,
+        requestId: "req-anthropic-constant-billed-inflation",
+      },
+      response: { content },
+      usage: {
+        input: 20,
+        output: countedOutputTokens + constantInflationTokens,
+      },
+    });
+    const crossCheck = crossCheckAnthropicOutputTokens(event, {
+      countTokens: {
+        outputTokens: countedOutputTokens,
+        source: "anthropic.messages.count_tokens",
+      },
+      calibration,
+    });
+
+    expect(crossCheck).toMatchObject({
+      mode: "count_tokens_recount",
+      withinBound: false,
+    });
+    expect(crossCheck.overBilledOutputTokens).toBeGreaterThanOrEqual(constantInflationTokens);
+    expect(buildAnthropicTokenCrossCheckSignal(event, crossCheck)).toMatchObject({
+      code: "ANTHROPIC_TOKEN_CROSSCHECK",
+      status: "candidate",
+      providerRecoverableLossUsd: 0,
+    });
   });
 
   it("anthropic-crosscheck-count-tokens-overage-flags-triage-only: unverified provider recount overages stay fallback-only", () => {

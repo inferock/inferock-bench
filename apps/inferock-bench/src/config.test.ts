@@ -1,4 +1,4 @@
-import { mkdtemp, readFile, stat, writeFile } from "node:fs/promises";
+import { chmod, mkdtemp, readFile, readdir, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -9,6 +9,7 @@ import {
   maskSecret,
   readBenchConfig,
   resolveBenchPaths,
+  writeBenchConfig,
 } from "./config.js";
 import { createBenchApp } from "./proxy.js";
 import type { EventStore, StoredBenchEvent } from "./storage.js";
@@ -93,6 +94,36 @@ describe("local bench config", () => {
         },
       },
     });
+  });
+
+  it("atomically replaces a loose config with a complete 0600 file", async () => {
+    const home = await mkdtemp(join(tmpdir(), "inferock-bench-atomic-config-"));
+    const paths = resolveBenchPaths({ INFEROCK_BENCH_HOME: home });
+    const replacementBenchKey = ["ibl", "replacement"].join("_");
+    await writeFile(paths.configFile, '{"benchKey":"old"}\n', "utf8");
+    await chmod(paths.configFile, 0o644);
+
+    await writeBenchConfig(paths, {
+      benchKey: replacementBenchKey,
+      openaiApiKey: "provider-secret",
+    });
+
+    expect(JSON.parse(await readFile(paths.configFile, "utf8"))).toEqual({
+      benchKey: replacementBenchKey,
+      openaiApiKey: "provider-secret",
+    });
+    expect((await stat(paths.configFile)).mode & 0o777).toBe(0o600);
+    expect((await readdir(home)).filter((name) => name.endsWith(".tmp"))).toEqual([]);
+  });
+
+  it("names a malformed config and gives an actionable recovery path", async () => {
+    const home = await mkdtemp(join(tmpdir(), "inferock-bench-malformed-config-"));
+    const paths = resolveBenchPaths({ INFEROCK_BENCH_HOME: home });
+    await writeFile(paths.configFile, "{", "utf8");
+
+    await expect(readBenchConfig(paths)).rejects.toThrow(
+      `Bench config is not valid JSON: ${paths.configFile}. Move that file aside, then rerun setup to create a fresh config.`,
+    );
   });
 
   it("rejects the wrong local key with a message that names the config path", async () => {

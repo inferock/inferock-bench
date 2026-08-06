@@ -6,7 +6,6 @@ import {
   buildLossSignal,
   eventKey,
   providerSafetyForEvent,
-  refundableCandidateEconomics,
 } from "./signal.js";
 import type { LossSignal } from "./types.js";
 
@@ -212,68 +211,46 @@ function buildRefusalSignal(
   }
 
   if (tokensBilled === 0) return null;
-  if (isAnthropicPreOutputRefusal(event)) {
-    return buildLossSignal({
-      code: "REFUSAL_BILLED",
-      detector: "refusal",
-      event,
-      failureClass: "refusal",
-      status: "triage_only",
-      evidenceGrade: "triage_only",
-      dispute: false,
-      liabilityParty: "unknown",
-      creditCandidate: false,
-      valueKind: "money",
-      recoverableBasis: "whole_call",
-      providerRecoverableLossUsd: 0,
-      evidence: {
-        tier: providerEvidence.tier,
-        finishReason: event.response.finishReason,
-        expectCompletion: event.request.expectCompletion === true,
-        tokensBilled,
-        chargeEvidence: "provider_usage",
-        refusalDetectionSource: "provider_native",
-        refusalBillingMode: "pre_output_without_observed_charge",
-        documentationUrl: ANTHROPIC_REFUSAL_BILLING_DOC_URL,
-        providerSafetyKinds: providerEvidence.safetyKinds,
-        providerSafetyReasons: providerEvidence.safetyReasons,
-        providerSafetyRaw: providerEvidence.safetyRaw,
-      },
-      valueJson: {
-        refusalDetectionSource: "provider_native",
-        refusalBillingMode: "pre_output_without_observed_charge",
-      },
-    });
-  }
-
+  const refusalBillingMode = isAnthropicPreOutputRefusal(event)
+    ? "pre_output_without_observed_charge"
+    : isAnthropicRefusal(event)
+      ? "mid_stream_billed"
+      : "provider_native_without_documented_no_charge_rule";
   return buildLossSignal({
     code: "REFUSAL_BILLED",
     detector: "refusal",
     event,
     failureClass: "refusal",
-    ...refundableCandidateEconomics(event),
+    status: "triage_only",
+    evidenceGrade: "triage_only",
+    dispute: false,
+    liabilityParty: "unknown",
+    creditCandidate: false,
+    valueKind: "money",
+    recoverableBasis: "whole_call",
+    observedChargeUsd,
+    providerRecoverableLossUsd: 0,
     evidence: {
       tier: providerEvidence.tier,
       finishReason: event.response.finishReason,
       expectCompletion: event.request.expectCompletion === true,
       tokensBilled,
-      chargeEvidence: "provider_usage",
+      chargeEvidence: observedChargeUsd === null ? "provider_usage" : "observed_charge",
+      ...(observedChargeUsd === null ? {} : { observedChargeUsd }),
       refusalDetectionSource: "provider_native",
+      refusalBillingMode,
+      documentedBillingEvidence: false,
+      providerOwedClaim: false,
       providerSafetyKinds: providerEvidence.safetyKinds,
       providerSafetyReasons: providerEvidence.safetyReasons,
       providerSafetyRaw: providerEvidence.safetyRaw,
-      ...(isAnthropicRefusal(event)
-        ? {
-            refusalBillingMode: "mid_stream_billed",
-            documentationUrl: ANTHROPIC_REFUSAL_BILLING_DOC_URL,
-          }
-        : {}),
+      ...(isAnthropicRefusal(event) ? { documentationUrl: ANTHROPIC_REFUSAL_BILLING_DOC_URL } : {}),
     },
     valueJson: {
       refusalDetectionSource: "provider_native",
-      ...(isAnthropicRefusal(event)
-        ? { refusalBillingMode: "mid_stream_billed" }
-        : {}),
+      refusalBillingMode,
+      documentedBillingEvidence: false,
+      providerOwedClaim: false,
     },
   });
 }

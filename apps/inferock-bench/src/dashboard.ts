@@ -253,25 +253,33 @@ export function renderDashboardHtml(input: { readonly managementAccessToken?: st
   <style>
     :root {
       color-scheme: light;
-      --canvas: #F7F5F2;
-      --card: #FFFFFF;
-      --hairline: #E8E4DE;
-      --ink: #1F1D1A;
-      --secondary: #6F6A62;
-      --indigo: #4F46E5;
-      --white: #FFFFFF;
-      --selected-border: rgba(31,29,26,.22);
-      --hover-border: rgba(31,29,26,.28);
-      --placeholder: rgba(111,106,98,.72);
-      --backdrop: rgba(31,29,26,.34);
-      --shadow: 0 1px 3px rgba(31,29,26,.05);
-      --shadow-hover: 0 6px 16px rgba(31,29,26,.10);
-      --shadow-dialog: 0 24px 90px rgba(31,29,26,.22);
-      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Inter-fallback", sans-serif;
-      --serif: "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
-      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      --radius: 14px;
-      --radius-pill: 999px;
+      --canvas: #F6F0E4;
+      --card: #FFFAF2;
+      --sheet: #FBF7EF;
+      --ink: #1C1A17;
+      --secondary: #5F594F;
+      --pencil: #756E63;
+      --hairline: rgba(117, 110, 99, .28);
+      --row-rule: rgba(117, 110, 99, .16);
+      --section-rule: rgba(117, 110, 99, .54);
+      --tab-rule: rgba(117, 110, 99, .20);
+      --plot-grid: rgba(117, 110, 99, .18);
+      --loss: #B84235;
+      --loss-soft: #EFD8D2;
+      --amber: #84601D;
+      --amber-soft: #EADFC8;
+      --white: #FFFAF2;
+      --selected-border: #1C1A17;
+      --hover-border: #756E63;
+      --placeholder: rgba(117, 110, 99, .72);
+      --backdrop: rgba(28, 26, 23, .34);
+      --shadow: 0 18px 54px rgba(46, 39, 28, .08);
+      --shadow-hover: 0 18px 54px rgba(46, 39, 28, .12);
+      --shadow-dialog: 0 24px 90px rgba(46, 39, 28, .22);
+      --sans: "IBM Plex Sans", Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --mono: "IBM Plex Mono", "SFMono-Regular", "Cascadia Mono", Consolas, monospace;
+      --radius: 0;
+      --radius-pill: 0;
       --border-size: 1px;
       --space-0: 0;
       --space-half: 4px;
@@ -284,27 +292,28 @@ export function renderDashboardHtml(input: { readonly managementAccessToken?: st
       --space-6: 48px;
       --space-section: 56px;
       --space-page-bottom: 72px;
-      --type-xs: 13px;
-      --type-sm: 15px;
+      --type-xs: 12px;
+      --type-sm: 14px;
       --type-body: 17px;
-      --type-subhead: 22px;
-      --type-section: 30px;
-      --type-display: 46px;
-      --type-metric: 26px;
-      --leading-body: 1.45;
-      --leading-lead: 1.55;
-      --leading-tight: 1.05;
+      --type-subhead: 26px;
+      --type-section: 34px;
+      --type-display: 42px;
+      --type-metric: 34px;
+      --type-caption: 12px;
+      --leading-body: 1.4;
+      --leading-lead: 1.28;
+      --leading-tight: 1.1;
       --leading-section: 1.15;
       --leading-code: 1.5;
       --weight-regular: 400;
       --weight-medium: 500;
       --weight-semibold: 650;
       --tracking-none: 0;
-      --page-max: 720px;
-      --capture-page-max: 1052px;
+      --page-max: 1500px;
+      --capture-page-max: 1184px;
       --dialog-width: 760px;
       --dialog-offset: 28px;
-      --control-min: 44px;
+      --control-min: 42px;
       --input-min: 48px;
       --scope-min: 40px;
       --progress-height: 8px;
@@ -326,6 +335,8 @@ export function renderDashboardHtml(input: { readonly managementAccessToken?: st
       font-family: var(--sans);
       font-size: var(--type-body);
       line-height: var(--leading-body);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
     }
     body {
       min-height: 100vh;
@@ -338,7 +349,7 @@ export function renderDashboardHtml(input: { readonly managementAccessToken?: st
     button {
       min-height: var(--control-min);
       border: var(--border-size) solid var(--hairline);
-      border-radius: var(--radius);
+      border-radius: 0;
       background: transparent;
       color: var(--secondary);
       padding: var(--space-1) var(--space-2);
@@ -355,7 +366,7 @@ export function renderDashboardHtml(input: { readonly managementAccessToken?: st
     input:focus-visible,
     select:focus-visible,
     summary:focus-visible {
-      outline: var(--border-size) solid var(--indigo);
+      outline: 2px solid var(--ink);
       outline-offset: var(--space-half);
     }
     button.primary {
@@ -379,7 +390,7 @@ export function renderDashboardHtml(input: { readonly managementAccessToken?: st
       border: var(--space-0);
       border-radius: var(--space-0);
       background: transparent;
-      color: var(--indigo);
+      color: var(--ink);
       padding: var(--space-0);
       box-shadow: none;
       text-decoration: underline;
@@ -388,7 +399,7 @@ export function renderDashboardHtml(input: { readonly managementAccessToken?: st
     button.link:hover,
     .text-button:hover {
       transform: none;
-      color: var(--indigo);
+      color: var(--ink);
     }
     button.danger {
       border-color: var(--hairline);
@@ -400,7 +411,7 @@ export function renderDashboardHtml(input: { readonly managementAccessToken?: st
       width: 100%;
       min-height: var(--input-min);
       border: var(--border-size) solid var(--hairline);
-      border-radius: var(--radius);
+      border-radius: 0;
       background: var(--card);
       color: var(--ink);
       padding: var(--space-1) var(--space-2);
@@ -409,7 +420,7 @@ export function renderDashboardHtml(input: { readonly managementAccessToken?: st
       transition: border-color var(--motion), box-shadow var(--motion);
     }
     input::placeholder { color: var(--placeholder); }
-    input:focus, select:focus { border-color: var(--indigo); }
+    input:focus, select:focus { border-color: var(--ink); }
     h1, h2, h3, p, dl { margin: var(--space-0); }
     h1, h2, h3 {
       color: var(--ink);
@@ -419,7 +430,7 @@ export function renderDashboardHtml(input: { readonly managementAccessToken?: st
       max-width: var(--page-max);
       font-size: var(--type-display);
       line-height: var(--leading-tight);
-      font-weight: var(--weight-medium);
+      font-weight: var(--weight-semibold);
     }
     h2 {
       font-size: var(--type-section);
@@ -437,7 +448,7 @@ export function renderDashboardHtml(input: { readonly managementAccessToken?: st
       max-width: 100%;
       overflow-wrap: anywhere;
       border: var(--border-size) solid var(--hairline);
-      border-radius: var(--radius);
+      border-radius: 0;
       background: var(--card);
       color: var(--ink);
       padding: var(--space-1) var(--space-1-5);
@@ -462,30 +473,38 @@ export function renderDashboardHtml(input: { readonly managementAccessToken?: st
       width: 100%;
       max-width: var(--page-max);
       margin: var(--space-0) auto;
-      padding: var(--space-6) var(--space-3) var(--space-page-bottom);
+      padding: 22px var(--space-4) var(--space-page-bottom);
     }
     .topbar {
       display: flex;
       align-items: flex-start;
       justify-content: space-between;
       gap: var(--space-3);
-      padding-bottom: var(--space-3);
-      border-bottom: var(--border-size) solid var(--hairline);
-      margin-bottom: var(--space-section);
+      min-height: 42px;
+      align-items: center;
+      padding: var(--space-0);
+      border-top: var(--border-size) solid var(--section-rule);
+      border-bottom: var(--border-size) solid var(--section-rule);
+      margin-bottom: var(--space-4);
     }
-    .brand { display: grid; gap: var(--space-1); }
+    .brand { display: flex; align-items: baseline; gap: var(--space-2); min-width: 0; }
     .brand-name {
-      font-size: var(--type-body);
+      font-size: 13px;
       font-weight: var(--weight-semibold);
       line-height: 1.2;
+      letter-spacing: .025em;
+      text-transform: lowercase;
     }
     .status-line {
       color: var(--secondary);
-      font-size: var(--type-xs);
+      font-size: 13px;
       line-height: var(--leading-body);
     }
     .stage {
       display: none;
+      min-width: 0;
+      width: 100%;
+      max-width: 100%;
       animation: appear var(--motion);
     }
     body[data-static-capture="dashboard-real-traffic"] {
@@ -534,13 +553,20 @@ export function renderDashboardHtml(input: { readonly managementAccessToken?: st
       display: grid;
       gap: var(--space-2);
     }
-    .display-title,
+    .display-title {
+      font-family: var(--sans);
+      font-size: clamp(32px, 2.35vw, 42px);
+      font-weight: 650;
+      line-height: 1.1;
+      letter-spacing: var(--tracking-none);
+    }
     .money-headline {
-      font-family: var(--serif);
+      font-family: var(--mono);
       font-size: var(--type-display);
-      font-weight: var(--weight-medium);
+      font-weight: 700;
       line-height: var(--leading-tight);
       letter-spacing: var(--tracking-none);
+      font-variant-numeric: tabular-nums;
     }
     .lead,
     .subhead {
@@ -566,6 +592,9 @@ export function renderDashboardHtml(input: { readonly managementAccessToken?: st
       color: var(--secondary);
       font-size: var(--type-xs);
       line-height: 1.35;
+      font-weight: var(--weight-medium);
+      letter-spacing: .055em;
+      text-transform: uppercase;
     }
     .section-title {
       display: flex;
@@ -648,7 +677,7 @@ export function renderDashboardHtml(input: { readonly managementAccessToken?: st
     .detail-tab,
     .drawer-tabs button {
       min-height: var(--scope-min);
-      border-color: var(--hairline);
+      border-color: var(--tab-rule);
       background: transparent;
       color: var(--secondary);
       font-size: var(--type-xs);
@@ -657,10 +686,10 @@ export function renderDashboardHtml(input: { readonly managementAccessToken?: st
     .scope-grid button[aria-pressed="true"],
     .detail-tab[aria-selected="true"],
     .drawer-tabs button[aria-selected="true"] {
-      border-color: var(--selected-border);
-      background: var(--card);
-      color: var(--ink);
-      box-shadow: var(--shadow);
+      border-color: var(--ink);
+      background: var(--ink);
+      color: var(--card);
+      box-shadow: none;
     }
     .price-card,
     .price-line {
@@ -743,7 +772,30 @@ export function renderDashboardHtml(input: { readonly managementAccessToken?: st
     .info-block {
       padding: var(--space-4);
     }
-    .running-shell { margin: var(--space-0) auto; }
+    .front-stage .run-panel {
+      display: grid;
+      grid-template-columns: minmax(0, 1.03fr) minmax(0, .97fr);
+      column-gap: 56px;
+      align-items: start;
+    }
+    .front-stage .hero-copy {
+      grid-column: 1 / -1;
+      border-bottom: var(--border-size) solid var(--section-rule);
+      padding-bottom: var(--space-4);
+      margin-bottom: var(--space-2);
+    }
+    .front-stage .key-panel { grid-column: 1; }
+    .front-stage .choice-panel { grid-column: 2; grid-row: 2 / span 3; }
+    .front-stage .price-line,
+    .front-stage .previous-results-line,
+    .front-stage .run-panel > div:last-child { grid-column: 1; }
+    .running-shell { width: min(100%, 1184px); margin: var(--space-0) auto; }
+    .running-shell .surface {
+      border-color: var(--section-rule);
+      background: rgba(255, 250, 242, .68);
+      box-shadow: none;
+      padding: 38px;
+    }
     .running-line {
       color: var(--secondary);
       font-size: var(--type-subhead);
@@ -752,15 +804,16 @@ export function renderDashboardHtml(input: { readonly managementAccessToken?: st
     }
     .progress-track {
       height: var(--progress-height);
-      border-radius: var(--radius);
-      background: var(--hairline);
+      border-radius: 0;
+      border: var(--border-size) solid var(--row-rule);
+      background: var(--sheet);
       overflow: hidden;
       margin: var(--space-4) var(--space-0);
     }
     .progress-fill {
       width: 0%;
       height: 100%;
-      border-radius: inherit;
+      border-radius: 0;
       background: var(--ink);
       transition: width var(--motion);
     }
@@ -787,10 +840,18 @@ export function renderDashboardHtml(input: { readonly managementAccessToken?: st
       font-variant-numeric: tabular-nums;
       font-feature-settings: "tnum" 1;
     }
+    [data-stat-token] {
+      display: inline-block;
+      width: max-content;
+      max-width: 100%;
+      white-space: nowrap;
+      letter-spacing: -.025em;
+    }
     .metric strong,
     .meta-tile strong {
       display: block;
       color: var(--ink);
+      font-family: var(--mono);
       font-size: var(--type-metric);
       line-height: var(--leading-tight);
       font-weight: var(--weight-semibold);
@@ -802,6 +863,8 @@ export function renderDashboardHtml(input: { readonly managementAccessToken?: st
       font-size: var(--type-xs);
       line-height: var(--leading-body);
       margin-top: var(--space-1);
+      letter-spacing: .055em;
+      text-transform: uppercase;
     }
     .current-step,
     .run-actions {
@@ -837,33 +900,149 @@ export function renderDashboardHtml(input: { readonly managementAccessToken?: st
       padding: var(--space-2) var(--space-0);
       border-bottom: var(--border-size) solid var(--hairline);
     }
-    .receipt-stage { gap: var(--space-4); }
+    .receipt-stage { gap: var(--space-3); }
+    .receipt-stage > * { min-width: 0; }
+    .receipt-heading {
+      display: grid;
+      gap: var(--space-1);
+      margin-bottom: var(--space-2);
+    }
+    .receipt-view-title {
+      max-width: 920px;
+      overflow-wrap: anywhere;
+      font-size: var(--type-display);
+      line-height: var(--leading-tight);
+    }
+    .wedge-section {
+      display: grid;
+      gap: 0;
+    }
+    .wedge-heading {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: var(--space-3);
+      margin-bottom: 14px;
+    }
+    .wedge-heading h2 {
+      font-size: 20px;
+      line-height: 1.15;
+    }
+    .wedge-unverifiable {
+      color: var(--amber);
+      font-size: var(--type-xs);
+      font-weight: var(--weight-semibold);
+    }
+    .deviation-wedge {
+      position: relative;
+      width: min(1184px, 75.655vh, 100%);
+      aspect-ratio: 1184 / 626;
+      min-height: 0;
+      margin-inline: auto;
+      overflow: hidden;
+      border-top: var(--border-size) solid var(--section-rule);
+      border-bottom: var(--border-size) solid var(--section-rule);
+      background:
+        linear-gradient(var(--plot-grid) 1px, transparent 1px),
+        linear-gradient(90deg, var(--plot-grid) 1px, transparent 1px);
+      background-color: rgba(255, 250, 242, .3);
+      background-size: 24px 24px;
+    }
+    .deviation-wedge svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+    .chart-axis-label {
+      fill: var(--pencil);
+      font: 700 13px/1.2 var(--mono);
+      letter-spacing: 0;
+    }
+    .chart-series-label {
+      fill: var(--ink);
+      font: 600 13px/1.2 var(--sans);
+      letter-spacing: 0;
+    }
+    .chart-series-label.unverifiable { fill: var(--amber); }
+    .wedge-readout {
+      position: absolute;
+      top: 0;
+      right: 22px;
+      text-align: right;
+      font-family: var(--mono);
+      font-variant-numeric: tabular-nums;
+    }
+    .wedge-readout strong {
+      display: block;
+      color: var(--loss);
+      font-size: clamp(24px, 3vh, 34px);
+      line-height: 1.05;
+      white-space: nowrap;
+    }
+    .wedge-readout span {
+      display: block;
+      margin-top: 5px;
+      color: var(--secondary);
+      font-size: 12px;
+      line-height: 1.15;
+      white-space: nowrap;
+    }
+    .wedge-loss-label {
+      position: absolute;
+      top: 34px;
+      left: 14%;
+      border-left: var(--border-size) solid var(--loss);
+      background: rgba(255, 250, 242, .86);
+      color: var(--loss);
+      padding: 8px 10px;
+      font: 700 15px/1.2 var(--mono);
+      font-variant-numeric: tabular-nums;
+    }
+    .wedge-caption {
+      margin-top: 5px;
+      color: var(--secondary);
+      font: 600 12px/1.35 var(--mono);
+    }
+    .wedge-caption-note {
+      font-family: var(--sans);
+      font-weight: var(--weight-regular);
+    }
     .receipt-hero {
       display: grid;
-      grid-template-columns: minmax(0, .85fr) minmax(0, 1.42fr) minmax(0, .85fr) minmax(0, 1.18fr);
-      gap: var(--space-1);
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0;
       align-items: stretch;
+      border-top: var(--border-size) solid var(--section-rule);
+      border-bottom: var(--border-size) solid var(--section-rule);
+      margin-top: 12px;
     }
     .headline-card {
       min-width: 0;
       display: flex;
       flex-direction: column;
       justify-content: flex-end;
-      gap: var(--space-1);
+      gap: 0;
       position: relative;
+      padding: 15px 20px;
+      border-right: var(--border-size) solid var(--row-rule);
     }
+    .headline-card:last-child { border-right: 0; }
     .headline-card-label {
       display: flex;
       align-items: flex-start;
       margin-bottom: var(--space-0);
-      color: var(--ink);
-      font-size: var(--type-sm);
-      font-weight: var(--weight-semibold);
-      line-height: var(--leading-body);
+      color: var(--secondary);
+      font-size: 12px;
+      font-weight: var(--weight-medium);
+      line-height: 1.2;
+      letter-spacing: .055em;
+      text-transform: uppercase;
       overflow-wrap: normal;
       white-space: nowrap;
     }
     .headline-card-gloss {
+      display: none;
       overflow-wrap: normal;
       white-space: nowrap;
     }
@@ -872,8 +1051,12 @@ export function renderDashboardHtml(input: { readonly managementAccessToken?: st
       overflow-wrap: normal;
       white-space: nowrap;
       word-break: normal;
-      font-size: var(--type-section);
+      margin-top: 15px;
+      font-size: clamp(22px, 1.8vw, 30px);
+      line-height: 1;
     }
+    .loss-value { color: var(--loss) !important; }
+    .unverifiable-value { color: var(--amber) !important; }
     .summary-secondary-line {
       display: block;
       color: var(--secondary);
@@ -885,10 +1068,10 @@ export function renderDashboardHtml(input: { readonly managementAccessToken?: st
     .illustrative-projection-banner {
       display: grid;
       gap: var(--space-1);
-      border: var(--border-size) solid #D6A536;
-      border-radius: var(--radius);
-      background: #FFF8E6;
-      color: #332715;
+      border: var(--border-size) solid rgba(132, 96, 29, .42);
+      border-radius: 0;
+      background: var(--amber-soft);
+      color: #3B3022;
       padding: var(--space-2);
     }
     .illustrative-projection-banner[hidden] { display: none; }
@@ -940,6 +1123,9 @@ export function renderDashboardHtml(input: { readonly managementAccessToken?: st
     .receipt-title-note {
       display: inline;
       margin-top: var(--space-0);
+    }
+    .receipt-title-token {
+      white-space: nowrap;
     }
     .receipt-card {
       border-color: transparent;
@@ -1138,6 +1324,7 @@ export function renderDashboardHtml(input: { readonly managementAccessToken?: st
       min-width: 720px;
       border-collapse: collapse;
       table-layout: fixed;
+      font-family: var(--sans);
     }
     th,
     td {
@@ -1157,7 +1344,7 @@ export function renderDashboardHtml(input: { readonly managementAccessToken?: st
       white-space: normal;
     }
     td.table-number,
-    th.table-number { text-align: right; font-family: var(--sans); }
+    th.table-number { text-align: right; font-family: var(--mono); letter-spacing: 0; }
     .status { color: var(--secondary); white-space: nowrap; }
     .code-label {
       margin-bottom: var(--space-1);
@@ -1260,8 +1447,35 @@ export function renderDashboardHtml(input: { readonly managementAccessToken?: st
       white-space: nowrap;
       border: var(--space-0);
     }
+    @media (max-width: 900px) {
+      .front-stage .run-panel { grid-template-columns: 1fr; }
+      .front-stage .hero-copy,
+      .front-stage .key-panel,
+      .front-stage .choice-panel,
+      .front-stage .price-line,
+      .front-stage .previous-results-line,
+      .front-stage .run-panel > div:last-child {
+        grid-column: 1;
+        grid-row: auto;
+      }
+    }
     @media (max-width: 640px) {
       .page { padding: var(--space-4) var(--space-2) var(--space-section); }
+      .illustrative-projection .receipt-view-title { font-size: clamp(24px, 7vw, var(--type-display)); }
+      .receipt-hero { grid-template-columns: 1fr; }
+      .action-section,
+      .action-cards,
+      .action-grid { grid-template-columns: minmax(0, 1fr); }
+      .receipt-actions {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .receipt-actions button { width: 100%; }
+      .headline-card {
+        border-right: 0;
+        border-bottom: var(--border-size) solid var(--row-rule);
+      }
+      .headline-card:last-child { border-bottom: 0; }
       .topbar {
         gap: var(--space-2);
         margin-bottom: var(--space-5);
@@ -1305,6 +1519,55 @@ export function renderDashboardHtml(input: { readonly managementAccessToken?: st
       .details-shell,
       .info-block {
         padding: var(--space-3);
+      }
+      .wedge-heading { align-items: start; }
+      .wedge-unverifiable { max-width: 7rem; text-align: right; }
+      .deviation-wedge .chart-axis-label:not(:first-of-type),
+      .deviation-wedge .chart-series-label,
+      .wedge-loss-label,
+      .wedge-readout span {
+        display: none;
+      }
+      .wedge-readout { right: 8px; }
+      .wedge-readout strong { font-size: 20px; }
+      .wedge-caption { font-size: 10px; }
+      .table-wrap { overflow: visible; border-top: 0; }
+      .table-wrap table,
+      .table-wrap thead,
+      .table-wrap tbody,
+      .table-wrap tr,
+      .table-wrap th,
+      .table-wrap td {
+        display: block;
+        width: 100%;
+        min-width: 0;
+      }
+      .table-wrap thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+      }
+      .table-wrap tbody { display: grid; gap: var(--space-2); }
+      .table-wrap tr {
+        border-top: var(--border-size) solid var(--section-rule);
+        padding-top: var(--space-1);
+      }
+      .table-wrap td,
+      .table-wrap td.table-number {
+        display: grid;
+        grid-template-columns: minmax(6.5rem, .8fr) minmax(0, 1.2fr);
+        gap: var(--space-1);
+        padding: var(--space-1) 0;
+        text-align: left;
+      }
+      .table-wrap td::before {
+        content: attr(data-label);
+        color: var(--secondary);
+        font: 500 10px/1.25 var(--sans);
+        letter-spacing: .055em;
+        text-transform: uppercase;
       }
     }
   </style>
@@ -1411,7 +1674,7 @@ export function renderDashboardHtml(input: { readonly managementAccessToken?: st
           <div class="progress-fill" id="progressFill" data-testid="progress-fill"></div>
         </div>
         <div class="run-metrics">
-          <div class="metric"><strong id="runningSurfaces" data-testid="running-surfaces">0 / 0</strong><span>Surfaces opening</span></div>
+          <div class="metric"><strong id="runningSurfaces" data-testid="running-surfaces" data-stat-token>0/0</strong><span>Surfaces opening</span></div>
           <div class="metric"><strong id="runningCalls" data-testid="running-calls">0</strong><span>Provider calls started</span></div>
           <div class="metric"><strong id="runningCap" data-testid="running-cap-remaining">$0.00</strong><span>Spend cap remaining</span></div>
         </div>
@@ -1438,9 +1701,12 @@ export function renderDashboardHtml(input: { readonly managementAccessToken?: st
 
     <section class="stage receipt-stage" id="doneStage" aria-labelledby="receiptLedgerTitle" data-testid="done-state">
       <section class="section" aria-label="Receipt totals">
-        <p class="label" id="receiptModeLabel" data-testid="receipt-mode-label">Receipt</p>
-        <p class="small muted" data-testid="bench-package-version">inferock-bench ${BENCH_PACKAGE_VERSION}</p>
-        <p class="small muted" id="receiptModeNote" data-testid="receipt-mode-note" hidden></p>
+        <div class="receipt-heading">
+          <p class="label" id="receiptModeLabel" data-testid="receipt-mode-label">Receipt</p>
+          <h1 class="receipt-view-title" id="receiptLedgerTitle">Receipt</h1>
+          <p class="small muted" data-testid="bench-package-version">inferock-bench ${BENCH_PACKAGE_VERSION}</p>
+          <p class="small muted" id="receiptModeNote" data-testid="receipt-mode-note" hidden></p>
+        </div>
         <div class="illustrative-projection-banner" id="illustrativeProjectionBanner" data-testid="illustrative-projection-banner" hidden>
           <div class="projection-label-line">
             <strong id="illustrativeProjectionLabel" data-testid="illustrative-projection-label">Illustrative example</strong>
@@ -1453,44 +1719,72 @@ export function renderDashboardHtml(input: { readonly managementAccessToken?: st
           <p class="small muted projection-source-line" id="illustrativeProjectionNotMeasured" data-testid="illustrative-projection-not-measured"></p>
         </div>
         <div class="run-history-list" id="previousRunList" data-testid="previous-run-list" hidden></div>
+        <section class="wedge-section" aria-labelledby="deviationWedgeTitle">
+          <div class="wedge-heading">
+            <h2 id="deviationWedgeTitle">The Deviation Wedge</h2>
+            <span class="wedge-unverifiable">dashed line = unverifiable</span>
+          </div>
+          <div class="deviation-wedge" data-testid="deviation-wedge" role="img" aria-labelledby="deviationWedgeTitle" aria-describedby="deviationWedgeCaption">
+            <svg viewBox="0 0 1184 626" preserveAspectRatio="none" aria-hidden="true">
+              <line x1="0" y1="104" x2="0" y2="480" stroke="var(--hairline)" stroke-width="1"></line>
+              <line x1="0" y1="480" x2="1184" y2="480" stroke="var(--hairline)" stroke-width="1"></line>
+              <line x1="0" y1="292" x2="1184" y2="292" stroke="var(--row-rule)" stroke-width="1"></line>
+              <line x1="0" y1="104" x2="1184" y2="104" stroke="var(--row-rule)" stroke-width="1"></line>
+              <text x="10" y="456" class="chart-axis-label" data-chart-label>$0</text>
+              <text x="10" y="292" class="chart-axis-label" id="wedgeAxisMid" data-chart-label>$0</text>
+              <text x="10" y="104" class="chart-axis-label" id="wedgeAxisTop" data-chart-label>$0</text>
+              <path data-chart-curve d="M0 480 C120 450 260 410 410 362 S710 276 900 206 S1080 138 1184 104 L1184 270 C1130 278 1040 292 1040 292 C940 326 850 339 730 352 C610 365 510 398 380 416 C250 434 130 470 0 480 Z" fill="var(--loss-soft)"></path>
+              <path data-chart-curve data-chart-terminus="billed" d="M0 480 C120 450 260 410 410 362 S710 276 900 206 S1080 138 1184 104" fill="none" stroke="var(--ink)" stroke-width="3"></path>
+              <path data-chart-curve data-chart-terminus="delivered" d="M0 480 C130 470 250 434 380 416 S610 365 730 352 S940 326 1040 292 S1130 278 1184 270" fill="none" stroke="var(--ink)" stroke-width="4"></path>
+              <path data-chart-curve data-chart-terminus="unverifiable" d="M912 206 C990 180 1060 154 1184 104" fill="none" stroke="var(--amber)" stroke-width="3" stroke-dasharray="12 10"></path>
+              <line class="loss-geometry" x1="304" y1="104" x2="486" y2="338" stroke="var(--loss)" stroke-width="1"></line>
+              <text x="928" y="128" class="chart-series-label" data-chart-label>billed</text>
+              <text x="936" y="344" class="chart-series-label" data-chart-label>delivered</text>
+              <text x="746" y="124" class="chart-series-label unverifiable" data-chart-label>unverifiable path</text>
+            </svg>
+            <div class="wedge-readout"><strong id="wedgeLossReadout" data-testid="wedge-loss-readout">$0.00 lost</strong><span id="wedgeSpendReadout">$0.00 spent</span><span id="wedgeShareReadout">0.0% of spend</span></div>
+            <div class="wedge-loss-label">money loss <span id="wedgeLossLabel">$0.00</span></div>
+          </div>
+          <p class="wedge-caption" id="deviationWedgeCaption"><span id="wedgePeriod">current receipt</span> · aggregate dollars · <span class="wedge-caption-note">the shape compares totals and is not a timeline</span></p>
+        </section>
         <div class="receipt-hero">
           <article class="headline-card">
-            <div class="headline-card-label label" id="receiptSpentCardLabel">Spent</div>
+            <div class="headline-card-label label" id="receiptSpentCardLabel">Billed trace</div>
             <div class="headline-card-gloss small muted" id="receiptSpentGloss">what providers charged</div>
             <strong class="headline-card-value money-headline" id="receiptSpentHeadline" data-testid="spent-headline">$0.00</strong>
           </article>
           <article class="headline-card">
             <div class="headline-card-label label" id="receiptMoneyLossCardLabel">Money loss</div>
             <div class="headline-card-gloss small muted" id="receiptMoneyLossGloss">lost within that bill</div>
-            <strong class="headline-card-value money-headline" id="receiptMoneyLossHeadline" data-testid="money-headline-standard">$0.00</strong>
+            <strong class="headline-card-value money-headline loss-value" id="receiptMoneyLossHeadline" data-testid="money-headline-standard">$0.00</strong>
           </article>
           <article class="headline-card">
-            <div class="headline-card-label label" id="receiptTimeLossCardLabel">Time lost</div>
-            <div class="headline-card-gloss small muted" id="receiptTimeLossGloss">latency & downtime</div>
-            <strong class="headline-card-value money-headline" id="receiptTimeLossHeadline" data-testid="time-headline">~0s</strong>
+            <div class="headline-card-label label" id="receiptRecoverableCardLabel">Recoverable</div>
+            <div class="headline-card-gloss small muted" id="receiptRecoverableGloss">estimated by our arithmetic</div>
+            <strong class="headline-card-value money-headline" id="receiptRecoverableHeadline" data-testid="recoverable-headline">$0.00</strong>
           </article>
           <article class="headline-card">
-            <div class="headline-card-label label" id="receiptInvoiceCheckExposureCardLabel">Invoice-check exposure</div>
-            <div class="headline-card-gloss small muted" id="receiptInvoiceCheckExposureGloss">double-check on your bill</div>
-            <strong class="headline-card-value money-headline" id="receiptInvoiceCheckExposureHeadline" data-testid="invoice-check-exposure-headline">$0.00</strong>
+            <div class="headline-card-label label" id="receiptRecognitionGapCardLabel">Not recognized yet</div>
+            <div class="headline-card-gloss small muted" id="receiptRecognitionGapGloss">not recognized yet</div>
+            <strong class="headline-card-value money-headline unverifiable-value" id="receiptRecognitionGapHeadline" data-testid="recognition-gap-headline">$0.00</strong>
           </article>
         </div>
       </section>
 
-      <section class="section receipt-card" aria-labelledby="receiptLedgerTitle">
+      <section class="section receipt-card" aria-label="Receipt ledger">
         <div class="receipt-title-line">
-          <h2 class="subhead-title" id="receiptLedgerTitle">Receipt</h2>
+          <h2 class="subhead-title">Receipt ledger</h2>
           <span class="summary-secondary-line receipt-title-note" id="receiptMoneyLossSpendShare" data-testid="money-loss-spend-share">money loss = no priced spend measured</span>
         </div>
         <dl class="receipt-ledger ledger">
-          <dt id="receiptStandardLossLabel">Money loss</dt><dd id="receiptStandardLoss" data-testid="receipt-standard-loss">$0.00</dd>
+          <dt id="receiptStandardLossLabel">Money loss</dt><dd class="loss-value" id="receiptStandardLoss" data-testid="receipt-standard-loss">$0.00</dd>
           <dt id="receiptRecognizedLabel">Estimated recoverable (our arithmetic)</dt><dd id="receiptRecognized" data-testid="receipt-provider-recognized">$0.00</dd>
-          <dt id="receiptGapLabel">Money not recognized yet</dt><dd id="receiptGap" data-testid="receipt-gap">$0.00</dd>
+          <dt id="receiptGapLabel">Money not recognized yet</dt><dd class="unverifiable-value" id="receiptGap" data-testid="receipt-gap">$0.00</dd>
           <dt id="receiptDurationLossLabel">Duration loss</dt><dd id="receiptDurationLoss" data-testid="receipt-time-loss">~0s</dd>
           <dt id="receiptInvoiceCheckExposureLedgerLabel">Invoice-check exposure</dt><dd id="receiptInvoiceCheckExposure" data-testid="receipt-invoice-check-exposure">$0.00</dd>
-          <dt>Surfaces watched</dt><dd id="receiptSurfaces" data-testid="receipt-surfaces">0 / 0</dd>
+          <dt>Surfaces watched</dt><dd id="receiptSurfaces" data-testid="receipt-surfaces" data-stat-token>0/0</dd>
           <dt>Estimated recoverable time (our arithmetic)</dt><dd id="receiptRecognizedTime" data-testid="receipt-provider-recognized-time">~0s</dd>
-          <dt>Time not recognized yet</dt><dd id="receiptTimeGap" data-testid="receipt-time-gap">~0s</dd>
+          <dt>Time not recognized yet</dt><dd class="unverifiable-value" id="receiptTimeGap" data-testid="receipt-time-gap">~0s</dd>
           <dt class="receipt-label-with-note">Approx dollar translation<span class="receipt-label-note" id="receiptDurationTranslationRate" data-testid="receipt-duration-translation-rate">at default rate $${SLA_DEFAULTS.timeValueRate.usdPerHour}/hr, not customer-confirmed (edit to yours)</span></dt><dd id="receiptDurationTranslation" data-testid="receipt-duration-translation">≈ $0.00</dd>
           <dt id="receiptProviderSpendLabel">Provider spend observed (priced calls only)</dt><dd id="receiptProviderSpend" data-testid="receipt-provider-spend">$0.00</dd>
           <dt id="receiptCallsLabel">Calls measured</dt><dd id="receiptCalls" data-testid="receipt-calls">0</dd>
@@ -1902,7 +2196,7 @@ export function renderDashboardHtml(input: { readonly managementAccessToken?: st
     }
 
     function moneyLossObservedSpendPercentFromLine(line) {
-      const match = String(line || "").match(/^money loss = ([0-9]+(?:\\.[0-9])?)% of observed spend(?:\\s|$)/);
+      const match = String(line || "").match(/^money loss = ([0-9]+(?:\\.[0-9])?)% of (?:observed|example) spend(?:\\s|$)/);
       return match && match[1] ? match[1] + "%" : null;
     }
 
@@ -2425,7 +2719,7 @@ export function renderDashboardHtml(input: { readonly managementAccessToken?: st
       const estimate = run.estimate || {};
       $("runningHeadline").textContent = run.status === "draining" ? "Stopping the test" : run.status === "killed" ? "Test stopped" : "Running the test";
       $("runningSpendLine").textContent = "About " + formatEstimateUsd(progress.estimatedStartedSpendUsd || progress.actualSpendUsd || 0) + " in calls started so far of about " + formatEstimateUsd(estimate.estimatedUsd || 0) + " estimated.";
-      $("runningSurfaces").textContent = integer.format(progress.surfacesWatchedCount || 0) + " / " + integer.format(progress.totalSurfaceCount || 0);
+      $("runningSurfaces").textContent = integer.format(progress.surfacesWatchedCount || 0) + "/" + integer.format(progress.totalSurfaceCount || 0);
       $("runningCalls").textContent = integer.format(progress.providerCallsStarted || progress.measuredCalls || 0);
       $("runningCap").textContent = formatUsd(progress.capRemainingUsd || 0);
       $("runningFingerprint").textContent = run.consentHash || "waiting";
@@ -2631,14 +2925,14 @@ export function renderDashboardHtml(input: { readonly managementAccessToken?: st
     function renderIllustrativeProjection(projection) {
       const active = Boolean(projection);
       $("doneStage").classList.toggle("illustrative-projection", active);
-      $("receiptSpentCardLabel").textContent = active ? "Spend" : "Spent";
+      $("receiptSpentCardLabel").textContent = "Billed trace";
       $("receiptMoneyLossCardLabel").textContent = "Money loss";
-      $("receiptTimeLossCardLabel").textContent = "Time lost";
-      $("receiptInvoiceCheckExposureCardLabel").textContent = "Invoice-check exposure";
+      $("receiptRecoverableCardLabel").textContent = "Recoverable";
+      $("receiptRecognitionGapCardLabel").textContent = "Not recognized yet";
       $("receiptSpentGloss").textContent = active ? "example provider charges" : "what providers charged";
       $("receiptMoneyLossGloss").textContent = active ? "bill-bounded loss" : "lost within that bill";
-      $("receiptTimeLossGloss").textContent = "latency & downtime";
-      $("receiptInvoiceCheckExposureGloss").textContent = active ? "verify your invoice" : "double-check on your bill";
+      $("receiptRecoverableGloss").textContent = "estimated by our arithmetic";
+      $("receiptRecognitionGapGloss").textContent = "not recognized yet";
       setLedgerLabel("receiptStandardLossLabel", "Money loss", "");
       setLedgerLabel("receiptRecognizedLabel", "Estimated recoverable (our arithmetic)", "");
       setLedgerLabel("receiptGapLabel", "Money not recognized yet", "");
@@ -2675,7 +2969,7 @@ export function renderDashboardHtml(input: { readonly managementAccessToken?: st
       const projection = activeIllustrativeProjection();
       const bundle = receiptBundle();
       $("receiptModeLabel").textContent = projection ? "Receipt" : copy.label;
-      $("receiptLedgerTitle").textContent = projection && bundle && bundle.title ? bundle.title : copy.title;
+      setReceiptTitleNoSplit($("receiptLedgerTitle"), projection && bundle && bundle.title ? bundle.title : copy.title);
       const note = projection ? "" : copy.note;
       $("receiptModeNote").textContent = note;
       if (note) $("receiptModeNote").removeAttribute("hidden");
@@ -2716,10 +3010,19 @@ export function renderDashboardHtml(input: { readonly managementAccessToken?: st
       $("receiptSpentHeadline").textContent = formatUsd(summary.providerSpendUsd);
       $("receiptMoneyLossHeadline").textContent = moneyLossHeadlineValue(moneyTotals.standardLossUsd, pricingUnknownCount, displayedSpendShareLine, moneySplit.total);
       const invoiceCheckExposure = invoiceCheckExposureAmount(summary.exposures || []);
-      $("receiptInvoiceCheckExposureHeadline").textContent = formatExposureUsd(invoiceCheckExposure);
+      $("receiptRecoverableHeadline").textContent = moneySplit.parts.providerRecognized;
+      $("receiptRecognitionGapHeadline").textContent = moneySplit.parts.recognitionGap;
       $("receiptMoneyLossSpendShare").textContent = displayedSpendShareLine || "";
       $("receiptMoneyLossSpendShare").hidden = !displayedSpendShareLine;
-      $("receiptTimeLossHeadline").textContent = durationSplit.total;
+      $("wedgeLossReadout").textContent = moneySplit.total + " lost";
+      $("wedgeLossLabel").textContent = moneySplit.total;
+      $("wedgeSpendReadout").textContent = formatUsd(summary.providerSpendUsd) + (projection ? " example spend" : " spent");
+      const lossShare = moneyLossObservedSpendPercentFromLine(displayedSpendShareLine || "");
+      $("wedgeShareReadout").textContent = (lossShare || "0.0%") + " of spend";
+      $("wedgeAxisTop").textContent = formatUsd(summary.providerSpendUsd);
+      $("wedgeAxisMid").textContent = formatUsd(Number(summary.providerSpendUsd || 0) / 2);
+      const periodUntil = summary.period && summary.period.until;
+      $("wedgePeriod").textContent = periodUntil ? "period ending " + String(periodUntil).slice(0, 10) : "current receipt";
       $("receiptStandardLoss").textContent = moneySplit.total;
       $("receiptRecognized").textContent = moneySplit.parts.providerRecognized;
       $("receiptGap").textContent = moneySplit.parts.recognitionGap;
@@ -2734,7 +3037,7 @@ export function renderDashboardHtml(input: { readonly managementAccessToken?: st
       $("receiptProviderSpend").textContent = formatUsd(summary.providerSpendUsd);
       $("receiptCalls").textContent = integer.format(summary.measuredCalls);
       $("receiptFailures").textContent = integer.format(summary.failureCount);
-      $("receiptSurfaces").textContent = integer.format(summary.coverage.watchedCount) + " / " + integer.format(summary.coverage.totalSurfaceCount);
+      $("receiptSurfaces").textContent = integer.format(summary.coverage.watchedCount) + "/" + integer.format(summary.coverage.totalSurfaceCount);
       renderActionCards(state.rows || [], summary.exposures || []);
       renderPreviousRunList();
       renderReceiptDetails();
@@ -2842,6 +3145,22 @@ export function renderDashboardHtml(input: { readonly managementAccessToken?: st
         .replace(/[^A-Za-z0-9._-]+/g, "-")
         .replace(/^-+|-+$/g, "")
         .slice(0, 96) || "receipt";
+    }
+
+    function setReceiptTitleNoSplit(el, title) {
+      const text = String(title || "");
+      el.textContent = "";
+      const token = /\\$[\\d,]+(?:\\.\\d+)?\\/mo/g;
+      let last = 0;
+      for (const match of text.matchAll(token)) {
+        if (match.index > last) el.appendChild(document.createTextNode(text.slice(last, match.index)));
+        const span = document.createElement("span");
+        span.className = "receipt-title-token";
+        span.textContent = match[0];
+        el.appendChild(span);
+        last = match.index + match[0].length;
+      }
+      if (last < text.length) el.appendChild(document.createTextNode(text.slice(last)));
     }
 
     function receiptIdentity(bundle) {
@@ -3362,7 +3681,7 @@ export function renderDashboardHtml(input: { readonly managementAccessToken?: st
       return '<div class="table-wrap" tabindex="0" role="region" aria-label="' + escapeHtml(tableLabel) + '"><table data-testid="' + escapeHtml(tableId) + '"><thead><tr>' +
         headers.map((header, index) => '<th' + (numberColumns.has(index) ? ' class="table-number"' : '') + '>' + escapeHtml(header) + '</th>').join("") +
         '</tr></thead><tbody>' +
-        rows.map((row) => '<tr>' + row.map((cell, index) => '<td' + (numberColumns.has(index) ? ' class="table-number"' : '') + '>' + escapeHtml(displayCell(cell)) + '</td>').join("") + '</tr>').join("") +
+        rows.map((row) => '<tr>' + row.map((cell, index) => '<td data-label="' + escapeHtml(headers[index] || "Value") + '"' + (numberColumns.has(index) ? ' class="table-number"' : '') + '>' + escapeHtml(displayCell(cell)) + '</td>').join("") + '</tr>').join("") +
         '</tbody></table></div>';
     }
 

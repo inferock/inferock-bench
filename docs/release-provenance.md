@@ -68,7 +68,7 @@ An outsider can check:
 
 An outsider cannot check the private development graph, reconstruct versions with no public anchor, resolve private-only commit IDs, or recover the commits removed by a historical squash. As of this verification date, none of the 32 npm versions carried an npm provenance attestation.
 
-Historical mirror messages ended with one of these private-source prefixes: `290fb674`, `5d49fb55`, `79bceec9`, `e4bf59fc`, `fb2f72cb`, `8f3cfe13`, `dfd33b1b`, `e6badecc`, `d1b5f192`, `9e893dc5`, `41e57d00`, `51fbad77`, `011c3e0a`, or `c694f82a`. They resolve in the private source repository but not on GitHub, so they are not public provenance anchors. Future generated mirror messages use the published npm package version plus its sha512 integrity prefix instead.
+Historical mirror messages ended with one of these private-source prefixes: `290fb674`, `5d49fb55`, `79bceec9`, `e4bf59fc`, `fb2f72cb`, `8f3cfe13`, `dfd33b1b`, `e6badecc`, `d1b5f192`, `9e893dc5`, `41e57d00`, `51fbad77`, `011c3e0a`, or `c694f82a`. They resolve in the private source repository but not on GitHub, so they are not public provenance anchors. Future generated mirror messages use the published npm package version plus its sha512 integrity prefix instead; changed same-version follow-ups also carry the public export-tree fingerprint described below.
 
 The shipped coverage baseline similarly records private source commit `3ab4ba18a27761b22e8eac378e0e90399ade5038`. Its public, checkable mapping is the file [`apps/inferock-bench/src/coverage-suite/baselines/coverage-suite-v1.tokens.json`](../apps/inferock-bench/src/coverage-suite/baselines/coverage-suite-v1.tokens.json), 53,507 bytes, sha256 `3c5b70d5dfa224ce044f1299cee63de64d3a37b2278c3447f48179da5716dd4e`. That maps the published bytes; it does not make the private commit public.
 
@@ -93,7 +93,13 @@ These additive corrections describe each misleading public message by its actual
 | [`134b54d`](https://github.com/inferock/inferock-bench/commit/134b54dbd802e4da1969d478bf72c9972c66d97f) | Adds `.github/workflows/ci.yml` after the 0.2.4 tag; it does not publish or change package 0.2.4. |
 | [`e170a84`](https://github.com/inferock/inferock-bench/commit/e170a84e8aa55e062b646452474d45e3fcb45f9f) | Reorders Corepack/pnpm setup in the new GitHub Actions workflow to fix CI caching; it does not publish or change package 0.2.4. |
 
-Future mirror messages are generated from the publishing version's changelog entry, must differ from public HEAD, and carry `inferock-bench@<version>` plus the npm sha512 integrity prefix. Private short SHAs are no longer used as their public receipt.
+Future mirror messages are generated from the publishing version's changelog
+entry and carry `inferock-bench@<version>` plus the npm sha512 integrity prefix.
+The first sync of a version keeps that message unchanged. A changed
+same-version follow-up adds `(refresh <12-hex-tree-fingerprint>)`, derived from
+the exact Git-staged export tree. An export tree identical to public HEAD is
+still blocked as a no-op replay. Private source short SHAs are no longer used as
+their public receipt.
 
 ## 0.2.4 squash and tag movement
 

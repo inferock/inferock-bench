@@ -2,7 +2,7 @@
   <img alt="Inferock Bench" src="./assets/inferock-mark.svg" width="100">
 </p>
 
-# Your AI bill can be quietly wrong.
+<h1 align="center">Your AI bill can be quietly wrong.</h1>
 
 <p align="center">
   <a href="./.github/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/inferock/inferock-bench/ci.yml?branch=main&label=CI"></a>
@@ -13,6 +13,7 @@
 
 <p align="center">
   <a href="https://www.producthunt.com/products/inferock-bench"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/product-hunt-top-post-badge-dark.svg"><img alt="Product Hunt: #1 Product of the Day" src="./assets/product-hunt-top-post-badge.svg"></picture></a>
+  <a href="https://www.producthunt.com/products/inferock-bench"><picture><source media="(prefers-color-scheme: dark)" srcset="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1220779&theme=dark"><img alt="Inferock Bench - An independent receipt for every LLM API call | Product Hunt" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1220779&theme=neutral"></picture></a>
 </p>
 
 <p align="center">

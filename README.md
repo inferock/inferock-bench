@@ -13,7 +13,7 @@
 
 <p align="center">
   <a href="https://www.producthunt.com/products/inferock-bench"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/product-hunt-top-post-badge-dark.svg"><img alt="Product Hunt: #1 Product of the Day" src="./assets/product-hunt-top-post-badge.svg"></picture></a>
-  <a href="https://www.producthunt.com/products/inferock-bench"><picture><source media="(prefers-color-scheme: dark)" srcset="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1220779&theme=dark"><img alt="Inferock Bench - An independent receipt for every LLM API call | Product Hunt" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1220779&theme=neutral"></picture></a>
+  <a href="https://www.producthunt.com/newsletters/archive/54185-one-person-built-ancient-egypt#:~:text=Inferock%20Bench"><picture><source media="(prefers-color-scheme: dark)" srcset="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1220779&theme=dark"><img alt="Inferock Bench - An independent receipt for every LLM API call | Product Hunt" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1220779&theme=neutral"></picture></a>
 </p>
 
 <p align="center">

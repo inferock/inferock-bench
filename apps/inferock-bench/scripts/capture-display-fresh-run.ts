@@ -91,6 +91,9 @@ class MemoryStore implements EventStore {
 
 function usage(): string {
   return [
+    "Maintainer-only upstream utility: requires capture inputs and review context not shipped in the public export.",
+    "This command is intentionally absent from public and npm package manifests.",
+    "",
     "Usage: pnpm --filter inferock-bench capture:display-fresh-run --side <before|after> [options]",
     "",
     "Options:",

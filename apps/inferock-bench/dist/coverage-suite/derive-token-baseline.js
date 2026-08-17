@@ -9,7 +9,19 @@ if (isMain) {
         process.exit(1);
     });
 }
+function usage() {
+    return [
+        "Maintainer-only upstream utility: requires retained covrun reports and preconditions not shipped in the public export.",
+        "This command is intentionally absent from public and npm package manifests.",
+        "",
+        "Usage: derive-token-baseline --report <path> --preconditions <path> --source-path <path> --output <path>",
+    ].join("\n");
+}
 async function run() {
+    if (process.argv.includes("--help") || process.argv.includes("-h")) {
+        console.log(usage());
+        return;
+    }
     const reportPath = requiredArg("--report");
     const preconditionsPath = requiredArg("--preconditions");
     const sourcePath = requiredArg("--source-path");

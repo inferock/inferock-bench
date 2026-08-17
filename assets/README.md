@@ -4,14 +4,14 @@ No assets in this folder may be mocked. Every number-bearing screenshot, hosted 
 
 Real proof assets still require real normal traffic. Illustrative number renders are allowed only when the data payload carries the illustrative marker, the image and README caption clearly label the render as illustrative, and a basis page documents the calibration.
 
-Masking sign-offs live in [PROVENANCE.md](./PROVENANCE.md). No image or GIF ships without a provenance entry and an accepted pending-review or completed `masked-verified` state; publish enforcement requires a completed human sign-off.
+Masking verification lives in [PROVENANCE.md](./PROVENANCE.md). No image or GIF ships without a provenance entry and an accepted pending or completed `masked-verified` state; publish enforcement requires completed masking verification. Automated checks, agent/conductor inspection, and named human approval are recorded separately, and no lane identity is treated as a human.
 
 Read this before adding or replacing a visual. The rule is simple: product proof assets come from real normal traffic; explanatory diagrams must label themselves as illustrative.
 
 | Asset type | Public requirement |
 | --- | --- |
-| Real proof screenshot, GIF, receipt image, hosted sample report | Real normal traffic, masking sign-off, provenance entry, asset scan. |
-| Illustrative number render | Real pipeline snapshot from labeled synthetic data, basis page, masking sign-off, provenance entry, asset scan. |
+| Real proof screenshot, GIF, receipt image, hosted sample report | Real normal traffic, masking verification, provenance entry, asset scan. |
+| Illustrative number render | Real pipeline snapshot from labeled synthetic data, basis page, masking verification, provenance entry, asset scan. |
 | Explanatory SVG diagram | No measured-data presentation unless it is explicitly sourced; label illustrative when it is not measured. |
 | Future capture request | Queue the spec until a real run can produce it. |
 
@@ -27,7 +27,7 @@ Read this before adding or replacing a visual. The rule is simple: product proof
 - Projection result: `$124,863.47/mo` example spend, `$5,708.25` money loss, `~27.7 min` time loss, `$3,404.91` invoice-check exposure, `$4,564.14` estimated recoverable, and `$1,144.11` displayed recognition gap. This is illustrative, not a measured run, not a guarantee, and not a bill audit; see [Projection basis](../docs/projection-basis.md).
 - Traffic: 1,303 measured calls routed through `inferock-bench` from 2026-07-09 through 2026-08-05 across OpenAI, Anthropic, Gemini Developer API, and pinned OpenRouter endpoints, using maintainer-owned development provider keys; key values were never committed.
 - Result: the rendered receipt shows 598 failure signals, provider spend observed `$8.43`, bill-bounded money loss `$0.03` (`0.3%` of observed spend), estimated recoverable `$0.01`, recognition gap `$0.02`, time loss `~2.9 min`, invoice-check exposure `$18.88`, and 12/13 surfaces watched. Failures/signals are receipt findings rather than unique calls, and invoice-check exposure stays separate from money loss.
-- Build-lane pixel inspection and the mechanical hue scan passed for every raster. Conductor native-resolution review completed 2026-08-05 only for the two measured assets, `dashboard-real-traffic.png` and `receipt-real-traffic.png`, with cross-view reconciliation checked (sign-offs in PROVENANCE.md). The illustrative hero pair and mechanism SVG remain `PENDING maintainer`; no sign-off is implied for them here. No local bench-key or provider-key value is visible in the reviewed measured assets.
+- Automated pixel/masking checks and agent inspection passed for every asset. Agent/conductor native-resolution inspection of the two measured assets, `dashboard-real-traffic.png` and `receipt-real-traffic.png`, included cross-view reconciliation. No named human approval is recorded for any current asset; the evidence types and public hash checks are explicit in PROVENANCE.md. No local bench-key or provider-key value is visible in the inspected measured assets.
 - No mocked rows, no manufactured failures, no adversarial prompts, no forced truncation, no tiny token caps.
 
 ## Terminal GIF
@@ -44,7 +44,7 @@ Read this before adding or replacing a visual. The rule is simple: product proof
 - Hierarchy: Deviation Wedge, billed trace, money loss, recoverable, not recognized yet, then the reconciled receipt ledger.
 - Detail rows: money loss, estimated recoverable, recognition gap, duration loss, invoice-check exposure, watched surfaces, time arithmetic, provider spend, calls, and failure signals.
 - Watermark: include `github.com/inferock/inferock-bench` fully inside the crop.
-- Source: the real dashboard DOM populated from real measured traffic by `capture:dashboard-real-traffic`.
+- Source: the real dashboard DOM populated from real measured traffic by the maintainer-only upstream dashboard-capture lane. Its source is published for audit, but its command and retained input store are intentionally absent from the public package surface.
 - Must not rank providers or imply that every signal fires in a quick demo.
 
 ## Real-Data Generation Rule

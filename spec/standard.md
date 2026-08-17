@@ -2,6 +2,8 @@
 
 Version: v0.2.1
 
+Implementation note: package releases `inferock-bench` 0.2.4 and `@inferock/measure` 0.2.4 implement this Standard v0.2.1 revision. Package versions and the normative Standard version advance independently.
+
 Status: Draft
 
 License: CC-BY-4.0, as provided in `spec/LICENSE`.

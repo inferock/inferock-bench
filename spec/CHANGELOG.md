@@ -20,14 +20,17 @@ Use this file to tie any public receipt claim to the standard version and rule s
 Presentation and provenance:
 
 - Rebuilt the public dashboard, receipt, projection hero pair, and mechanism diagram in the Nominal Light presentation while preserving the distinction between measured-real and labeled-illustrative data.
-- Re-captured the two measured-real assets from the SHA-verified `benchec36-0.2.4-20260805` sanitized cumulative store and published their exact capture hashes, dimensions, masking checks, and measured-asset-only conductor sign-off.
+- Re-captured the two measured-real assets from the SHA-verified `benchec36-0.2.4-20260805` sanitized cumulative store and published their exact capture hashes, dimensions, masking checks, and agent/conductor inspection state without implying human approval.
 - Published the current 1,303-row cumulative run-card addendum and retained the 1,268-row run15 card as an explicitly superseded historical component snapshot.
+- Post-release documentation distinguishes package 0.2.4 from Standard v0.2.1, corrects the old 565 run15 transcription to the reconciled 564 findings, and keeps the README coverage example renderer-checked against the 13-surface contract.
 
 Package provenance:
 
 - The initial `@inferock/measure` 0.2.4 RC was a manifest-only version bump with no grading-source change from 0.2.3. The Nominal Light captures were therefore rendered by `inferock-bench` 0.2.4 with the then-registry-pinned `@inferock/measure` 0.2.3 engine, as their immutable asset provenance records state.
 - The final 0.2.4 release repins `inferock-bench` to the co-released `@inferock/measure` 0.2.4 package. K3 grading changes made after the capture are listed in this entry rather than being retroactively attributed to the measured images.
 - NOTICE generation now resolves the frozen public lockfile's production closure separately for `inferock-bench` and `@inferock/measure`; tarball-content parity fails if any generated package NOTICE is stale.
+- Post-release documentation now links a [historical package license advisory](../docs/historical-license-advisory.md). It records incomplete license files and legacy metadata in earlier immutable npm tarballs and recommends upgrading; it does not change Standard v0.2.1 or retroactively alter those releases.
+- The [package release provenance ledger](../docs/release-provenance.md) records every npm integrity prefix, valid or missing public anchor, verified parity/rebuild result, and the 0.2.4 squash/tag-movement checkability limit.
 
 Grading changes:
 

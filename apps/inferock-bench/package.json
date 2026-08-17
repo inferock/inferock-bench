@@ -52,16 +52,7 @@
   },
   "main": "dist/index.js",
   "scripts": {
-    "build": "tsc && node scripts/copy-coverage-assets.mjs",
-    "dev": "tsx watch src/index.ts",
-    "start": "node dist/index.js",
-    "capture:dashboard-real-traffic": "tsx scripts/capture-dashboard-real-traffic.ts",
-    "capture:display-fresh-run": "tsx scripts/capture-display-fresh-run.ts",
-    "capture:projection-hero": "tsx scripts/capture-projection-hero.ts",
-    "coverage:derive-baseline": "tsx src/coverage-suite/derive-token-baseline.ts",
-    "test": "vitest run",
-    "typecheck": "tsc --noEmit",
-    "clean": "rm -rf dist coverage e2e/test-results e2e/results"
+    "start": "node dist/index.js"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.110.0",

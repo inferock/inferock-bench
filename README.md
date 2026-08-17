@@ -1,3 +1,7 @@
+<p align="center">
+  <img alt="Inferock Bench" src="./assets/inferock-mark.svg" width="100">
+</p>
+
 # Your AI bill can be quietly wrong.
 
 <p align="center">
@@ -5,6 +9,10 @@
   <a href="https://www.npmjs.com/package/inferock-bench"><img alt="npm: inferock-bench" src="https://img.shields.io/npm/v/inferock-bench.svg"></a>
   <a href="https://www.npmjs.com/package/@inferock/measure"><img alt="npm: @inferock/measure" src="https://img.shields.io/npm/v/@inferock/measure.svg"></a>
   <a href="https://fsl.software"><img alt="License: FSL-1.1-ALv2" src="https://img.shields.io/badge/license-FSL--1.1--ALv2-blue.svg"></a>
+</p>
+
+<p align="center">
+  <a href="https://www.producthunt.com/products/inferock-bench"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/product-hunt-top-post-badge-dark.svg"><img alt="Product Hunt: #1 Product of the Day" src="./assets/product-hunt-top-post-badge.svg"></picture></a>
 </p>
 
 <p align="center">
@@ -80,7 +88,7 @@ The project's direction of travel is to move as much as possible from the second
 | `time loss` | real wait or downtime measured as time, never added to dollars. |
 | `invoice-check exposure` | an invoice-check amount, such as cache discount at risk; it is labeled "verify your invoice" and never summed into money loss. |
 
-**Real measured traffic, not fixture rows.** Measured since 2026-07-09, the current cumulative public ledger contains 1,303 measured calls and 598 receipt findings, with `$8.43` provider spend observed, `$0.03` bill-bounded money loss (`0.3%`), `~2.9 min` time loss, and `$18.88` invoice-check exposure. Findings are not unique calls, and invoice-check exposure is separate from booked money loss. The current receipt watches 12 of 13 surfaces. For comparison, the superseded run15 snapshot's 564 findings decomposed into **31 failure findings · 331 triage-only observations · 202 invoice-check exposures**; the public evidence bundle does not expose an equivalent class split for the 35-row increment, so we do not invent one.
+**Real measured traffic, not fixture rows.** Measured since 2026-07-09, the current cumulative public ledger contains 1,303 measured calls and 598 receipt findings, with `$8.43` provider spend observed, `$0.03` bill-bounded money loss (`0.3%`), `~2.9 min` time loss, and `$18.88` invoice-check exposure. Findings are not unique calls, and invoice-check exposure is separate from booked money loss. The current receipt watches 12 of 13 surfaces. For comparison, the superseded run15 snapshot's 564 findings decomposed into **31 failure findings · 331 triage-only observations · 202 invoice-check exposures**. Earlier releases called that snapshot 565; that was a transcription error, and the reconciled class counts total 564. The public evidence bundle does not expose an equivalent class split for the 35-row increment, so we do not invent one.
 
 Run facts: [current cumulative addendum for 2026-08-05](./docs/public-run-2026-08-05.md), [run15 component card for 2026-07-10](./docs/public-run-2026-07-10.md), and [sanitized public run card for 2026-07-09](./docs/public-run-2026-07-09.md).
 
@@ -124,13 +132,15 @@ Run it locally. We think you should be able to see exactly what a provider failu
 
    ```text
    inferock-bench listening at http://127.0.0.1:4318
-   Dashboard: http://127.0.0.1:4318/
+   Dashboard: http://127.0.0.1:4318/?token=<one-time-token>
    Config: ~/.inferock-bench/config
    ```
 
+   The real URL contains a newly generated token in place of `<one-time-token>`.
+
 3. Save your provider key locally.
 
-   Easiest path with the server from step 2 still running: open `http://127.0.0.1:4318/` and save the provider key in the dashboard. Create that key in your provider account first; use a low-limit or development key while evaluating. It stays local under `~/.inferock-bench/`, is saved with owner-only file permissions, and is shown back only in masked form.
+   Easiest path with the server from step 2 still running: open the exact token-bearing `Dashboard:` URL printed by that running CLI process, then save the provider key in the dashboard. Do not remove its `?token=...` query; the tokenless root is only an authorization shell. Create that key in your provider account first; use a low-limit or development key while evaluating. It stays local under `~/.inferock-bench/`, is saved with owner-only file permissions, and is shown back only in masked form.
 
    CLI path, before starting the server or after stopping it:
 
@@ -257,7 +267,7 @@ Run `npx inferock-bench init` to detect OpenAI or Anthropic SDK usage and print 
 git clone https://github.com/inferock/inferock-bench.git
 cd inferock-bench
 pnpm install
-pnpm -r --workspace-concurrency=1 build
+pnpm build
 node apps/inferock-bench/dist/index.js start
 ```
 
@@ -273,7 +283,7 @@ You see the estimated tokens, estimated dollars, model, suite, baseline, pricing
 
 In the dashboard, open Advanced options, set Test driver to Agent test, then run the test to use a real coding agent. Agent test currently supports OpenAI and Anthropic runs; use the built-in generator for Gemini and OpenRouter coverage. If the pinned local agent is not installed, the dashboard names the exact npm tarballs, versions, SRI checksums, sizes, source URLs, and local install path before downloading. The agent receives only localhost and an ephemeral local `ibl_` key, never your provider key. CLI equivalent: `npx inferock-bench test --generator agent`.
 
-The receipt is run-scoped. It reports `spent $X · money loss $Y · time loss Z · invoice-check exposure $E`, provider-recognized recovery, bill-bounded recognition gap, the separate invoice-check exposure detail line when applicable, and a coverage line such as `surfaces watched 10/12 | signals 3 | not-openable 2`, with every surface labeled `watched-clean`, `signal`, or `not-openable`. A zero only counts when the surface was watched; unopened surfaces are named as coverage debt, not silently claimed clean. For a priced call that fails the standard and is tied to observed spend or charge evidence, money loss is bill-bounded; provider-recognized can still be `$0`, and the gap is the difference inside that bill-bounded money ledger.
+The receipt is run-scoped. It reports `spent $X · money loss $Y · time loss Z · invoice-check exposure $E`, provider-recognized recovery, bill-bounded recognition gap, the separate invoice-check exposure detail line when applicable, and a coverage line such as `surfaces watched 10/13 | signals 3 | not-openable 3`, with every applicable surface labeled `watched-clean`, `signal`, or `not-openable`. Watched plus not-openable surfaces equals the denominator; `signals` counts findings inside watched surfaces and is not a third surface class to add to that denominator. A zero only counts when the surface was watched; unopened surfaces are named as coverage debt, not silently claimed clean. For a priced call that fails the standard and is tied to observed spend or charge evidence, money loss is bill-bounded; provider-recognized can still be `$0`, and the gap is the difference inside that bill-bounded money ledger.
 
 The receipt opens with a one-line plain-English guide to spent dollars, bill-bounded money loss, time loss, and invoice-check exposure. A receipt "failure" is a measurement finding, not necessarily your app crashing. A `signal` is one finding the benchmark saw, such as a token cross-check. `CACHE_DISCOUNT_AT_RISK` is shown as invoice-check exposure with "verify your invoice" guidance; it is not summed into money loss or recognition gap. `Provider-recognized` is the part that appears likely to fit the provider's current credit rules; bill-bounded gaps stay visible instead of being hidden.
 
@@ -346,13 +356,13 @@ This repo is a local diagnostic benchmark, not [hosted Inferock](https://inferoc
 
 ## Why this matters
 
-A third-party audit firm reported in June 2026 that it reviewed about $34M of AI invoices, found about $1.7M in overbilling, and saw providers credit roughly 80% of disputes; the refund-rate detail is not independently verified, and the source attribution with its caveats is one click away in the [spec annex](./spec/disclosure-annex.md). The asymmetry is the point: the same models can carry credit-backed cloud SLAs while first-party API customers get thinner or no published SLA terms; details belong in the [spec annex](./spec/disclosure-annex.md). Providers deny broad overbilling: Anthropic says it "does not charge customers for incomplete requests or error messages, does not route customer requests to older models, and does not see signs that overbilling is a widespread issue"; OpenAI says "no evidence that those issues are happening among its customers". These provider statements are included as denials and scope boundaries, not as admissions; `inferock-bench` treats them as claims to test against local per-call evidence.
+A third-party audit firm reported in June 2026 that it reviewed about $34M of AI invoices, found about $1.7M in overbilling, and saw providers credit roughly 80% of disputes; the refund-rate detail is not independently verified, and the source attribution with its caveats is one click away in the [spec annex](./spec/disclosure-annex.md). The asymmetry is the point: the same models can carry credit-backed cloud SLAs while first-party API customers get thinner or no published SLA terms; details belong in the [spec annex](./spec/disclosure-annex.md). A [TechStartups report that re-reported The Information](https://techstartups.com/2026/06/25/anthropic-and-openai-customers-overcharged-by-1-7m-in-billing-errors-startup-audit-finds/) said Anthropic disputed widespread overbilling and described incomplete/error requests and model routing as outside the reported pattern, while OpenAI said it had not seen the reported issues among its customers. Those are secondary-reported company positions, not independently verified official statements or admissions; `inferock-bench` tests local per-call evidence instead of treating them as established facts.
 
-That is why we are staking out [The Inferock Standard](./spec/standard.md). We do not want the provider to be the only party allowed to define loss. A broken answer can cost bill-bounded money, time, or both even when the provider does not recognize it yet. The receipt leads with observed spend, bill-bounded money loss, time loss, and invoice-check exposure; invoice-check exposure is never summed into money loss. So we separate the dollars a provider is likely to credit from the time, bill-bounded money loss, and invoice-check exposure you still need to inspect. Mixing them would make a louder headline and a weaker receipt.
+That is why we are staking out [The Inferock Standard](./spec/standard.md). Package releases `inferock-bench` 0.2.4 and `@inferock/measure` 0.2.4 implement Standard v0.2.1; package and Standard versions advance independently. We do not want the provider to be the only party allowed to define loss. A broken answer can cost bill-bounded money, time, or both even when the provider does not recognize it yet. The receipt leads with observed spend, bill-bounded money loss, time loss, and invoice-check exposure; invoice-check exposure is never summed into money loss. So we separate the dollars a provider is likely to credit from the time, bill-bounded money loss, and invoice-check exposure you still need to inspect. Mixing them would make a louder headline and a weaker receipt.
 
 This is an evolving benchmark standard, versioned on purpose: every rule change lands in the [standard changelog](./spec/CHANGELOG.md), and feedback backed by real receipts shapes the next version. If a category is wrong, show us and it gets fixed in public.
 
-The linked real run cards are from the cumulative measured ledger, not fixture rows: 1,303 measured calls across OpenAI, Anthropic, Gemini, and pinned OpenRouter coverage, `$8.43` provider spend observed, `$0.03` bill-bounded money loss (`0.3%`; issue-weighted adaptive traffic mix), `~2.9 min` time loss, and `$18.88` cache-discount-at-risk exposure that stays out of headline money loss. Failures/signals are receipt findings rather than unique calls. Provider-specific surfaces that did not apply stayed labeled rather than claimed clean. If your normal traffic is clean, `inferock-bench` should say so. If it is not, the receipt tells you what happened and how strong the claim is. Every run also reports which measure surfaces the traffic actually exercised, for example `surfaces watched 10/12 | signals 3 | not-openable 2`. A zero only counts for a watched surface, and anything unexercised is labeled, never silently claimed clean.
+The linked real run cards are from the cumulative measured ledger, not fixture rows: 1,303 measured calls across OpenAI, Anthropic, Gemini, and pinned OpenRouter coverage, `$8.43` provider spend observed, `$0.03` bill-bounded money loss (`0.3%`; issue-weighted adaptive traffic mix), `~2.9 min` time loss, and `$18.88` cache-discount-at-risk exposure that stays out of headline money loss. Failures/signals are receipt findings rather than unique calls. Provider-specific surfaces that did not apply stayed labeled rather than claimed clean. If your normal traffic is clean, `inferock-bench` should say so. If it is not, the receipt tells you what happened and how strong the claim is. Every run also reports which measure surfaces the traffic actually exercised, for example `surfaces watched 10/13 | signals 3 | not-openable 3`. Watched plus not-openable surfaces equals the denominator; signal findings occur within watched surfaces. A zero only counts for a watched surface, and anything unexercised is labeled, never silently claimed clean.
 
 ## Share your receipt
 
@@ -372,6 +382,8 @@ The receipt leads with spend, bill-bounded money loss, time loss, and invoice-ch
 | [Hard questions](./docs/hard-questions.md) | direct answers to the launch questions skeptics are most likely to ask. |
 | [How this compares](./docs/how-this-compares.md) | category-level comparison with observability, token, cost, latency, and invoice-review tools. |
 | [Projection basis](./docs/projection-basis.md) | the static basis page for the illustrative README hero; spend-as-premise, forward-derived outputs, citations, and caveats. |
+| [Historical package license advisory](./docs/historical-license-advisory.md) | version-by-version license-file and metadata defects, immutable-tarball limits, and upgrade guidance. |
+| [Package release provenance ledger](./docs/release-provenance.md) | every npm version's integrity prefix, honest public source anchor, parity result, and checkability limit. |
 | [Claude Code integration](./docs/integrations/claude-code.md) | route Claude Code metered Anthropic API traffic through the local benchmark. |
 | [OpenAI SDK integration](./docs/integrations/openai-sdk.md) | set the OpenAI SDK `apiKey` and `baseURL` for local measured calls. |
 | [Gemini integration](./docs/integrations/gemini.md) | send Gemini Developer API `generateContent` traffic through the local benchmark. |
@@ -431,3 +443,5 @@ Status: the public index backend is pre-launch. Opting in today records your con
 - Converts to Apache-2.0 after 2 years.
 
 `inferock-bench` uses FSL-1.1-ALv2 with 2-year Apache-2.0 conversion. `@inferock/measure` is Apache-2.0. The Inferock Standard is CC-BY-4.0.
+
+Earlier npm releases had incomplete license files or legacy metadata. Read the [historical package license advisory](./docs/historical-license-advisory.md) and upgrade to 0.2.4 or later; current repository files do not retroactively alter immutable tarballs.

@@ -85,6 +85,15 @@ class MemoryStore implements EventStore {
   }
 }
 
+function usage(): string {
+  return [
+    "Maintainer-only upstream utility: produces release visuals under private capture/review gates.",
+    "This command is intentionally absent from public and npm package manifests.",
+    "",
+    "Usage: pnpm --filter inferock-bench capture:projection-hero [options]",
+  ].join("\n");
+}
+
 function parseArgs(argv: readonly string[]): CaptureOptions {
   let output = resolve(SCRATCHPAD_ROOT, "snapshot.png");
   let narrowOutput = resolve(SCRATCHPAD_ROOT, "snapshot-narrow.png");
@@ -98,7 +107,10 @@ function parseArgs(argv: readonly string[]): CaptureOptions {
   for (let index = 0; index < argv.length; index += 1) {
     const arg = argv[index];
     const value = argv[index + 1];
-    if (arg === "--output") {
+    if (arg === "--help" || arg === "-h") {
+      console.log(usage());
+      process.exit(0);
+    } else if (arg === "--output") {
       if (!value) throw new Error("missing value for --output");
       output = resolve(value);
       index += 1;

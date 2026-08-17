@@ -38,7 +38,7 @@ pnpm test
 
 For export, license, package-parity, or shared measurement changes, maintainers also run upstream-only export and package integrity gates before regenerating the public repo. Those maintainer gates are not required to exist in a generated public checkout.
 
-The headless browser, proxy-integration, and export-lint lanes are also maintainer-only upstream gates. Their private configs and fixtures are intentionally absent from the generated checkout, so the public app manifest exposes only scripts that can run from the files actually exported.
+The headless browser, proxy-integration, export-lint, measured-asset capture, and token-baseline derivation lanes are maintainer-only upstream gates. Their private configs, retained stores, or fixtures are intentionally absent from the generated checkout. Capture and derivation source remains public for audit, but those commands are not exposed in the public package manifests. The generated repository's root `build`, `test`, and `start` commands are the runnable contributor surface; npm consumer manifests retain only the compiled app's runnable `start` script.
 
 Measurement fixtures are for tests only. Public examples, screenshots, receipts, GIFs, and index numbers must come from real normal traffic.
 

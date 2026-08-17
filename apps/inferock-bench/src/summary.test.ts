@@ -19,6 +19,7 @@ import {
   moneyLossObservedSpendPercentFromLine,
   providerScopedCoverageTotalSurfaceCount,
   repriceLatencyRow,
+  renderCoverageSummaryLine,
   renderReport,
   summarizeBenchEvents,
   unionTimeLossDurationMs,
@@ -31,6 +32,23 @@ const FAKE_OPENAI_SECRET =
   ["sk-proj", "aB3dE5gH7jK9mN2pQ4sT6vW8xY0zC1rD3fG5hJ7kL9mN2pQ4sT6vW8xY0zC1rD"].join("-");
 
 describe("summary and receipt", () => {
+  it("renders the 13-surface coverage line in the documented example shape", () => {
+    const expected = renderCoverageSummaryLine({
+      suiteVersion: "docs-example",
+      methodVersion: "docs-example",
+      runId: "docs-example",
+      watchedCount: 10,
+      totalSurfaceCount: 13,
+      signalCount: 3,
+      notOpenableCount: 3,
+      surfaces: [],
+    });
+    // README parity with this exact line is enforced repo-side in
+    // scripts/oss/readme-coverage-example-parity.test.ts; the shipped test
+    // stays self-contained (isolated-smoke has no monorepo README).
+    expect(expected).toBe("surfaces watched 10/13 | signals 3 | not-openable 3");
+  });
+
   it("renders honest zero with no seeded rows", () => {
     const summary = summarizeBenchEvents([]);
     expect(summary.totalLostUsd).toBe(0);

@@ -71,4 +71,4 @@ This page documents the illustrative scenario shown in the hero receipt. It is n
 - Google Gemini Online Inference SLA: https://cloud.google.com/vertex-ai/generative-ai/sla
 - Amazon Bedrock service tiers: https://docs.aws.amazon.com/bedrock/latest/userguide/inference-profiles-service-tiers.html
 - BLS Occupational Outlook Handbook, Software Developers: https://www.bls.gov/ooh/computer-and-information-technology/software-developers.htm
-- BLS Employer Costs for Employee Compensation, March 2026: https://www.bls.gov/news.release/archives/ecec_06182026.pdf
+- BLS Employer Costs for Employee Compensation, March 2026 release (published June 12, 2026): https://www.bls.gov/news.release/ecec.htm

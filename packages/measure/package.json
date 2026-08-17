@@ -166,14 +166,6 @@
   "bugs": {
     "url": "https://github.com/inferock/inferock-bench/issues"
   },
-  "scripts": {
-    "build": "pnpm run clean && tsc",
-    "test": "vitest run",
-    "test:integration": "vitest run --passWithNoTests",
-    "lint": "eslint \"src/**/*.ts\" --max-warnings 0",
-    "typecheck": "tsc --noEmit",
-    "clean": "rm -rf dist coverage"
-  },
   "dependencies": {
     "ajv": "^8.17.1",
     "js-tiktoken": "^1.0.21",

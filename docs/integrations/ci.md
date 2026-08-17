@@ -93,4 +93,4 @@ If CI prints `Non-interactive inferock-bench test requires --accept-estimate <ha
 
 If the smoke call returns `invalid_local_bench_key`, make sure every `npx inferock-bench` command shares the same `INFEROCK_BENCH_HOME`. If it returns `missing_provider_key`, verify the provider-key CI secret is available to the `inferock-bench` process.
 
-The public GitHub checkout runs its exported root test command. Headless browser, integration, and export-lint lanes are maintainer-only upstream gates; their configs and fixtures are not part of the generated public checkout and the exported app manifest does not advertise those scripts. Those lanes use test servers and fixtures, not live provider keys.
+The public GitHub checkout runs its exported root test command. Headless browser, integration, export-lint, measured-asset capture, and token-baseline derivation lanes are maintainer-only upstream gates; their configs, retained stores, or fixtures are not part of the generated public checkout and the exported package manifests do not advertise those scripts. Those lanes use test servers and fixtures, not live provider keys.

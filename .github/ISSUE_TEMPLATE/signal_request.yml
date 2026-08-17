@@ -7,7 +7,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        New signals need provider documentation links, a proposed evidence grade, and Stone compliance. Do not include secrets, prompts, raw responses, raw traces, or customer identifiers.
+        New signals need provider documentation links, a proposed evidence grade, and an explanation of the measurement-integrity requirements below. Do not include secrets, prompts, raw responses, raw traces, or customer identifiers.
   - type: textarea
     id: summary
     attributes:
@@ -37,11 +37,11 @@ body:
     validations:
       required: true
   - type: textarea
-    id: stone_compliance
+    id: measurement_integrity
     attributes:
-      label: Stone compliance
-      description: Explain how the signal uses real normal traffic, avoids manufactured failures, and preserves the provider-recognized/unrecognized split.
-      placeholder: "Stone 1: ... Stone 2: ... Stone 3: ..."
+      label: Measurement integrity
+      description: Explain how normal, unmodified traffic opens the surface, how the signal avoids manufactured failures, and how provider-recognized evidence stays separate from Inferock-standard loss.
+      placeholder: "Normal-traffic trigger, false-positive guard, and recognition boundary."
     validations:
       required: true
   - type: textarea

@@ -2,6 +2,8 @@
 
 Version: v0.2.1
 
+Implementation note: package releases `inferock-bench` 0.2.4 and `@inferock/measure` 0.2.4 implement this Standard v0.2.1 signal revision. Package versions and the normative Standard version advance independently.
+
 Schema source: `packages/measure/src/types.ts`
 
 Implementation sources: detector files in `packages/measure/src/`, including `broken-output.ts`, `billing-integrity.ts`, `latency.ts`, `availability.ts`, `refusals.ts`, `pricing-signal.ts`, `tool-call-validity.ts`, `security.ts`, `factuality.ts`, `model-identity.ts`, and `standard-loss.ts`.

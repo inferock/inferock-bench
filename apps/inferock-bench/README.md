@@ -19,7 +19,13 @@ Full docs, screenshots, and the public standard live at https://github.com/infer
 npx inferock-bench
 ```
 
-Open `http://127.0.0.1:4318/`, save your provider key locally, then copy the local bench key into your SDK config with the local base URL.
+The running CLI prints a line like:
+
+```text
+Dashboard: http://127.0.0.1:4318/?token=<one-time-token>
+```
+
+Open the exact token-bearing `Dashboard:` URL printed by that process, save your provider key locally, then copy the local bench key into your SDK config with the local base URL. The real URL contains a newly generated token; do not remove its `?token=...` query or substitute the tokenless root.
 
 OpenAI:
 
@@ -90,6 +96,10 @@ provider call. Agent mode auto-provisions pinned `opencode-ai@1.17.13` locally
 only after explicit consent, or uses `--agent-cmd` as a user-supplied agent.
 
 Production routing, secure key custody, invoice reconciliation, provider leverage, and audit workflows belong in hosted Inferock: https://inferock.opiusai.com.
+
+## License
+
+`inferock-bench` is source-available under FSL-1.1-ALv2 and converts to Apache-2.0 after two years. The full current terms are in [`LICENSE`](https://github.com/inferock/inferock-bench/blob/main/apps/inferock-bench/LICENSE). Earlier releases had incomplete license files or legacy metadata; see the [historical package license advisory](../../docs/historical-license-advisory.md) and upgrade to 0.2.4 or later.
 
 ## Founders
 

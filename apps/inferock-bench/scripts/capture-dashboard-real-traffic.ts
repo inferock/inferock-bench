@@ -125,6 +125,9 @@ interface RenderedReceiptSummary {
 
 function usage(): string {
   return [
+    "Maintainer-only upstream utility: requires retained sanitized component stores that are not in the public export.",
+    "This command is intentionally absent from public and npm package manifests.",
+    "",
     "Usage: pnpm --filter inferock-bench capture:dashboard-real-traffic [options]",
     "",
     "Options:",

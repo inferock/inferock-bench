@@ -50,7 +50,7 @@ This is a limitation of the sanitized public evidence bundle, not a claim that t
 
 ## Capture Provenance
 
-Both current images were rendered from the same SHA-verified 1,303-row store through the actual 0.2.4 Nominal Light dashboard. The exact capture procedure, dimensions, masking checks, and the conductor's sign-off for these two measured assets are recorded in [`assets/PROVENANCE.md`](../assets/PROVENANCE.md). The illustrative hero pair and mechanism SVG have separate pending sign-offs and are not covered by that measured-asset approval.
+Both current images were rendered from the same SHA-verified 1,303-row store through the actual 0.2.4 Nominal Light dashboard. The exact capture procedure, dimensions, masking checks, public hash evidence, and agent/conductor inspection for these two measured assets are recorded in [`assets/PROVENANCE.md`](../assets/PROVENANCE.md). That inspection is not labeled human approval; no named human approval is recorded for the measured pair or the illustrative assets.
 
 ## What This Card Does Not Claim
 

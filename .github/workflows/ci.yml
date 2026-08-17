@@ -36,5 +36,15 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Verify published asset hashes
+        run: |
+          sha256sum --check <<'HASHES'
+          26d0eea939c217b31e9a2f0139283a632e88770847cf60b3bd04b05bfc894345  assets/projection-hero.png
+          ff492dfbe3bb9b012795389b1c0d737815200adfe82805f0730a38f424c4671a  assets/projection-hero-narrow.png
+          f7e3beebb2e3123b9e0e7bbc9a3ec17bc4e440030b807343e87022da428b7ada  assets/dashboard-real-traffic.png
+          3bcb06de52bc56aed480713a707886722501fe5385269244cc76dc1e69f30dbf  assets/receipt-real-traffic.png
+          70e2f91eb5c4c3d916c90759e4e3778ff8795898554abbede4fd536fde7e6557  assets/silent-overcharge-anatomy.svg
+          HASHES
+
       - name: Run public gate
         run: pnpm test

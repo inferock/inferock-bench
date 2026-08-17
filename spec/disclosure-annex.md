@@ -2,6 +2,8 @@
 
 Version: v0.2.1
 
+Implementation note: package releases `inferock-bench` 0.2.4 and `@inferock/measure` 0.2.4 implement this Standard v0.2.1 annex revision. Package versions and the normative Standard version advance independently.
+
 Source record: maintained internal measurement-data-integrity notes. The public annex below is the exported disclosure-requirements view; it does not depend on a private path being present in this repository.
 
 The annex is the public disclosure-requirements view; private source notes are not required to apply the standard. Where the annex cites a provider-documentation gap or UNVERIFIED label, public issue reports with provider links can correct the public annex without access to the private notes.

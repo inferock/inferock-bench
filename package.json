@@ -7,8 +7,8 @@
     "node": ">=22.0.0"
   },
   "scripts": {
-    "build": "pnpm -r build",
-    "test": "pnpm -r test",
+    "build": "pnpm --dir packages/measure exec tsc && pnpm --dir apps/inferock-bench exec tsc && pnpm --dir apps/inferock-bench exec node scripts/copy-coverage-assets.mjs",
+    "test": "pnpm --dir packages/measure exec vitest run && pnpm --dir apps/inferock-bench exec vitest run",
     "start": "pnpm --filter inferock-bench start"
   }
 }
